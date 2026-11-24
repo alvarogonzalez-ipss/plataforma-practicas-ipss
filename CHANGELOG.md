@@ -9,6 +9,18 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.8.0] - 2026-11-23
+
+### Agregado
+- **Comprobante PDF de Inscripción y Notificaciones de Estado (`feat/comprobantes-notificaciones`):**
+  - `App\Services\ComprobanteInscripcionService` y `resources/views/pdf/comprobante-inscripcion.blade.php`: emisión automática en `storage/app/private` del Comprobante Oficial de Inscripción en PDF al aprobar solicitudes de `convalidacion` (con aviso EVA) y `clinica_tecnologica` (con equipo de taller).
+  - `database/migrations/2026_11_23_000004_create_notifications_table.php`: tabla estándar `notifications` para notificaciones in-app.
+  - `App\Notifications\SolicitudEstadoActualizadoNotification`: envío automático por canales `database` y `mail` tras confirmar transiciones de estado desde Coordinación (`DB::afterCommit`).
+  - `App\Http\Controllers\NotificacionController` y alertas en `resources/views/estudiante/panel.blade.php` para visualizar notificaciones recientes, marcarlas como leídas y descargar el Comprobante PDF.
+  - `Tests\Feature\ComprobantesYNotificacionesTest`: pruebas automatizadas de emisión privada del comprobante PDF, despacho por correo/BD y lectura de notificaciones.
+
+---
+
 ## [0.7.0] - 2026-11-23
 
 ### Agregado

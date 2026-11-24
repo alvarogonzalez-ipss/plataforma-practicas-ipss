@@ -7,6 +7,7 @@ use App\Models\GrupoTaller;
 use App\Models\HistorialEstado;
 use App\Models\Solicitud;
 use App\Models\User;
+use App\Notifications\SolicitudEstadoActualizadoNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -44,6 +45,7 @@ class SolicitudService
     public function __construct(
         private readonly DocumentoPrivadoService $documentoPrivadoService,
         private readonly SeguroEscolarService $seguroEscolarService,
+        private readonly ComprobanteInscripcionService $comprobanteInscripcionService,
         private readonly GrupoTallerService $grupoTallerService
     ) {}
 
@@ -190,7 +192,22 @@ class SolicitudService
                 'motivo_u_observacion' => $motivoLimpio,
             ]);
 
-            return $solicitudBloqueada->fresh(['documentos', 'historialEstados', 'supervisor', 'revisor']);
+            $solicitudActualizada = $solicitudBloqueada->fresh(['documentos', 'historialEstados', 'supervisor', 'revisor', 'estudiante']);
+
+            if ($actor->id !== $solicitudBloqueada->estudiante_id) {
+                DB::afterCommit(function () use ($solicitudActualizada, $estadoAnterior, $nuevoEstado, $motivoLimpio): void {
+                    $solicitudActualizada->estudiante->notify(
+                        new SolicitudEstadoActualizadoNotification(
+                            $solicitudActualizada,
+                            $estadoAnterior,
+                            $nuevoEstado,
+                            $motivoLimpio
+                        )
+                    );
+                });
+            }
+
+            return $solicitudActualizada;
         });
     }
 
@@ -416,6 +433,7 @@ class SolicitudService
             $solicitud->seguro_escolar_emitido = false;
             $solicitud->recordatorio_eva_enviado = true;
             $solicitud->save();
+            $this->comprobanteInscripcionService->emitirParaSolicitud($solicitud, $actor);
 
             return;
         }
@@ -424,6 +442,7 @@ class SolicitudService
         $solicitud->seguro_escolar_emitido = false;
         $solicitud->recordatorio_eva_enviado = false;
         $solicitud->save();
+        $this->comprobanteInscripcionService->emitirParaSolicitud($solicitud, $actor);
     }
 
     private function desvincularDeGrupoSiCorresponde(Solicitud $solicitud): void

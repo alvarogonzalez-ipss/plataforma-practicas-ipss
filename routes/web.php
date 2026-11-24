@@ -9,6 +9,7 @@ use App\Http\Controllers\Coordinador\RevisionSolicitudController;
 use App\Http\Controllers\DocumentoSolicitudController;
 use App\Http\Controllers\Estudiante\GrupoTallerController as EstudianteGrupoTallerController;
 use App\Http\Controllers\Estudiante\SolicitudController as EstudianteSolicitudController;
+use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\Supervisor\PanelController as SupervisorPanelController;
 use App\Models\User;
 use App\Services\AutenticacionInstitucionalService;
@@ -40,6 +41,9 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     // Descarga privada autenticada de PDFs (ISO/IEC 25010)
     Route::get('/documentos/{documento}/descargar', [DocumentoSolicitudController::class, 'descargar'])
         ->name('documentos.descargar');
+
+    Route::post('/notificaciones/leer', [NotificacionController::class, 'marcarTodasLeidas'])
+        ->name('notificaciones.leer');
 
     // Módulo Estudiante
     Route::prefix('estudiante')
