@@ -17,6 +17,29 @@
         </div>
     </div>
 
+    @php $notificaciones = auth()->user()->unreadNotifications; @endphp
+    @if($notificaciones->isNotEmpty())
+        <div class="alert-info">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+                <strong>Notificaciones recientes ({{ $notificaciones->count() }})</strong>
+                <form method="POST" action="{{ route('notificaciones.leer') }}" style="margin:0;">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary btn-sm">Marcar como leídas</button>
+                </form>
+            </div>
+            <ul style="margin:0; padding-left:1.2rem;">
+                @foreach($notificaciones as $notificacion)
+                    <li>
+                        {{ $notificacion->data['mensaje'] ?? 'Actualización en tu solicitud' }}
+                        @if(!empty($notificacion->data['url']))
+                            — <a href="{{ $notificacion->data['url'] }}">Ver solicitud</a>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     @forelse($solicitudes as $solicitud)
         <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -61,6 +84,15 @@
                     @if($seguro)
                         <a href="{{ route('documentos.descargar', $seguro) }}" class="btn btn-success btn-sm">
                             Descargar Seguro Escolar (PDF)
+                        </a>
+                    @endif
+                @elseif($solicitud->estado === 'aprobada')
+                    @php
+                        $comprobante = $solicitud->documentos->firstWhere('tipo_documento', 'comprobante_inscripcion');
+                    @endphp
+                    @if($comprobante)
+                        <a href="{{ route('documentos.descargar', $comprobante) }}" class="btn btn-success btn-sm">
+                            Descargar Comprobante (PDF)
                         </a>
                     @endif
                 @endif
