@@ -9,6 +9,20 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.6.0] - 2026-11-23
+
+### Agregado
+- **Controladores, FormRequests y Vistas Blade (`feat/controladores-vistas-practicas`):**
+  - `App\Http\Requests\Estudiante\StoreSolicitudRequest`, `SubsanarSolicitudRequest`, `StoreGrupoTallerRequest` y `Coordinador\TransicionarEstadoRequest` (junto al trait `ExtraeArchivosPdf`): validación estricta por modalidad, `mimetypes:application/pdf`, límite de 10 MB y motivo obligatorio al observar o rechazar.
+  - `App\Http\Controllers\DocumentoSolicitudController`: descarga segura vía `StreamedResponse` desde `storage/app/private` autorizada por `DocumentoSolicitudPolicy`.
+  - `App\Http\Controllers\Estudiante\SolicitudController` y `GrupoTallerController`: creación de postulaciones por modalidad, barra de seguimiento en tiempo real, subsanación documental con versionamiento, anulación y gestión de grupos de Clínica Tecnológica (2–3 integrantes).
+  - `App\Http\Controllers\Coordinador\RevisionSolicitudController` y `GrupoTallerController`: bandeja paginada con filtros por año, trimestre (`T1`/`T2`/`T3`), estado, modalidad y búsqueda por estudiante/RUT; resolución de estados, asignación de supervisor y validación de grupos.
+  - `App\Http\Controllers\Supervisor\PanelController` y `Admin\PanelController`: paneles operativos con visibilidad acotada por rol.
+  - Vistas Blade en `resources/views/layouts/app.blade.php`, `partials/`, `estudiante/`, `coordinador/`, `supervisor/` y `admin/`.
+  - `Tests\Feature\ControladoresYVistasTest`: pruebas HTTP completas cubriendo las 3 modalidades, descarga privada autenticada, validación de formularios y paneles por rol.
+
+---
+
 ## [0.5.0] - 2026-11-23
 
 ### Agregado
