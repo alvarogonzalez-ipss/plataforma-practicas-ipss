@@ -39,6 +39,14 @@ class User extends Authenticatable
     ];
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'rol' => self::ROL_ESTUDIANTE,
+        'activo' => true,
+    ];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [

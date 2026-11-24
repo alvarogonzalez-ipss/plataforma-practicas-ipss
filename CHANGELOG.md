@@ -9,6 +9,18 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.4.0] - 2026-11-23
+
+### Agregado
+- **Capa de Servicios de Negocio y Seguro Escolar PDF (`feat/servicios-negocio-pdf`):**
+  - `App\Services\DocumentoPrivadoService`: carga, versionamiento automático (`version`), validación estricta de PDF (máx. 10 MB) y descarga autenticada por *stream* desde `storage/app/private` (ISO/IEC 25010).
+  - `App\Services\SeguroEscolarService` y `resources/views/pdf/seguro-escolar.blade.php`: emisión automática de la Carta de Presentación y Seguro Escolar en PDF (`barryvdh/laravel-dompdf`) exclusivamente al aprobar solicitudes `convencional`.
+  - `App\Services\SolicitudService`: creación normalizada por modalidad (`convencional`, `convalidacion` con mín. 12 meses, `clinica_tecnologica` sin empresa externa), máquina de estados controlada (`enviada` -> `en_revision` -> `con_observaciones` / `rechazada` -> `aprobada` / `anulada`), registro atómico en `historial_estados`, activación de recordatorio EVA en convalidación y subsanación de observaciones con versionado documental.
+  - `App\Services\GrupoTallerService`: creación, incorporación con bloqueo pesimista (`lockForUpdate`), salida y validación de grupos de Taller de Integración en `clinica_tecnologica` respetando el límite estricto de 2 a 3 integrantes.
+  - `Tests\Feature\ServiciosNegocioTest`: suite de pruebas de integración cubriendo flujo completo de las 3 modalidades, generación real de PDF Seguro Escolar, almacenamiento privado, versionado, rechazo de transiciones inválidas y regla de cupos en grupos.
+
+---
+
 ## [0.3.0] - 2026-11-02
 
 ### Agregado
