@@ -9,6 +9,21 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.5.0] - 2026-11-23
+
+### Agregado
+- **Autenticación Microsoft 365 (SSO) y Control de Acceso RBAC (`feat/autenticacion-rbac`):**
+  - `App\Services\AutenticacionInstitucionalService`: validación de dominio institucional (`@ipss.cl` y subdominios), vinculación/aprovisionamiento automático desde Microsoft 365 y redirección por rol.
+  - `App\Http\Controllers\Auth\MicrosoftAuthController` y `AuthController` + `LoginLocalRequest` + vista `resources/views/auth/login.blade.php`: flujo OAuth2 con `laravel/socialite` + `socialiteproviders/microsoft` y login local restringido a ambientes `local`/`testing`.
+  - Middlewares `EnsureUserHasRole` (`rol`) y `EnsureUserIsActive` (`activo`) registrados en `bootstrap/app.php` y aplicados sobre rutas base por rol en `routes/web.php`.
+  - Policies `SolicitudPolicy`, `DocumentoSolicitudPolicy` y `GrupoTallerPolicy` registradas en `AppServiceProvider` junto con el evento `SocialiteWasCalled` para Microsoft.
+  - `Tests\Feature\AuthRbacTest`: pruebas de integración para SSO Microsoft 365 (mock Socialite), bloqueo de correos externos, usuarios inactivos, middlewares RBAC y las 3 Policies de dominio.
+
+### Cambiado
+- `config/services.php`: configuración del proveedor `microsoft` (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_REDIRECT_URI`, `MICROSOFT_TENANT_ID`).
+
+---
+
 ## [0.4.0] - 2026-11-23
 
 ### Agregado
