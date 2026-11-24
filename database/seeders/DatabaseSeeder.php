@@ -2,24 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Pobla la base de datos con los perfiles institucionales IPSS, solicitudes por modalidad,
+     * documentos privados de prueba y grupos de Taller de Integración.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            UsersInstitucionalesSeeder::class,
+            SolicitudesPracticasSeeder::class,
         ]);
     }
 }

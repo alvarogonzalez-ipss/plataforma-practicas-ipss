@@ -9,6 +9,20 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.3.0] - 2026-11-02
+
+### Agregado
+- **Seeders Institucionales y Pruebas de Integridad (`feat/seeders-institucionales`):**
+  - `Database\Seeders\UsersInstitucionalesSeeder`: cuentas institucionales idempotentes (`@ipss.cl`) para los 4 roles (`admin`, `coordinador`, `supervisor`, `estudiante`) distribuidas entre carreras técnicas (`T1`) e ingenierías (`T3`).
+  - `Database\Seeders\SolicitudesPracticasSeeder`: escenarios reales de las 3 modalidades (`convencional`, `convalidacion` y `clinica_tecnologica`), documentos PDF semilla en almacenamiento privado (`storage/app/private`), historial de estados con motivos obligatorios y 2 equipos en `grupos_taller` (de 2 y 3 integrantes).
+  - `Tests\Feature\SeedersInstitucionalesTest`: suite de pruebas automatizadas validando idempotencia, cumplimiento de reglas críticas por modalidad, motivos obligatorios en rechazos/observaciones y aislamiento total respecto al directorio público (ISO/IEC 25010).
+
+### Cambiado
+- `Database\Seeders\DatabaseSeeder`: integración de los seeders institucionales manteniendo activos los eventos de validación de los modelos Eloquent.
+- `Database\Factories\UserFactory`: soporte por defecto para RUT chileno, correos `@ipss.cl` y estados de fábrica por rol (`estudiante()`, `coordinador()`, `supervisor()`, `admin()`).
+
+---
+
 ## [0.2.0] - 2026-11-02
 
 ### Agregado
