@@ -28,6 +28,16 @@ class GrupoTaller extends Model
     ];
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'anio' => 2026,
+        'min_integrantes' => self::MIN_INTEGRANTES,
+        'max_integrantes' => self::MAX_INTEGRANTES,
+        'estado_grupo' => self::ESTADO_EN_FORMACION,
+    ];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
@@ -115,4 +125,3 @@ class GrupoTaller extends Model
         return $total >= $min && $total <= $max;
     }
 }
-

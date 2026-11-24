@@ -72,6 +72,18 @@ class Solicitud extends Model
     public const MESES_MINIMOS_CONVALIDACION = 12;
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'anio' => 2026,
+        'estado' => self::ESTADO_ENVIADA,
+        'horas_requeridas' => self::HORAS_CONVENCIONAL,
+        'modalidad_taller' => self::TALLER_INDIVIDUAL,
+        'seguro_escolar_emitido' => false,
+        'recordatorio_eva_enviado' => false,
+    ];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
@@ -235,4 +247,3 @@ class Solicitud extends Model
         return in_array($estado, self::ESTADOS_CON_MOTIVO_OBLIGATORIO, true);
     }
 }
-
