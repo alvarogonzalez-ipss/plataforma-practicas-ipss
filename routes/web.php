@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\PanelController as AdminPanelController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MicrosoftAuthController;
 use App\Http\Controllers\Coordinador\GrupoTallerController as CoordinadorGrupoTallerController;
@@ -86,5 +87,11 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
         ->middleware('rol:'.User::ROL_ADMIN)
         ->group(function (): void {
             Route::get('/panel', [AdminPanelController::class, 'index'])->name('panel');
+            Route::get('/usuarios', [AdminUserController::class, 'index'])->name('usuarios.index');
+            Route::get('/usuarios/crear', [AdminUserController::class, 'create'])->name('usuarios.create');
+            Route::post('/usuarios', [AdminUserController::class, 'store'])->name('usuarios.store');
+            Route::get('/usuarios/{usuario}/editar', [AdminUserController::class, 'edit'])->name('usuarios.edit');
+            Route::put('/usuarios/{usuario}', [AdminUserController::class, 'update'])->name('usuarios.update');
+            Route::patch('/usuarios/{usuario}/estado', [AdminUserController::class, 'toggleActivo'])->name('usuarios.toggle');
         });
 });

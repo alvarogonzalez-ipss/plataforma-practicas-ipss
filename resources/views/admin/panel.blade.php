@@ -8,8 +8,9 @@
             <h1 style="margin:0;">Panel General de Administración IPSS</h1>
             <p class="muted" style="margin:0;">Resumen consolidado de usuarios activos, postulaciones y grupos de taller.</p>
         </div>
-        <div style="display:flex; gap:0.5rem;">
-            <a href="{{ route('coordinador.panel') }}" class="btn btn-primary">Ir a Bandeja Coordinación</a>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a href="{{ route('admin.usuarios.index') }}" class="btn btn-primary">Gestionar Usuarios y Roles</a>
+            <a href="{{ route('coordinador.panel') }}" class="btn btn-secondary">Ir a Bandeja Coordinación</a>
             <a href="{{ route('coordinador.grupos.index') }}" class="btn btn-secondary">Ver Grupos Taller</a>
         </div>
     </div>
