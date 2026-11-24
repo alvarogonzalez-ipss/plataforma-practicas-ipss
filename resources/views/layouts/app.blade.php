@@ -48,11 +48,15 @@
         th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
         th { background: #f8fafc; color: #374151; font-weight: 600; }
         label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
-        input[type="text"], input[type="email"], input[type="number"], input[type="file"], select, textarea {
+        input[type="text"], input[type="email"], input[type="number"], input[type="password"], input[type="file"], select, textarea {
             width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; font-size: 0.9rem; background: #fff;
         }
         .form-group { margin-bottom: 0.9rem; }
         .muted { color: var(--muted); font-size: 0.85rem; }
+        .pagination { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+        .pagination .page-item { display: inline-block; padding: 0.35rem 0.7rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.85rem; text-decoration: none; color: var(--ipss-blue); background: #fff; }
+        .pagination .page-item.active { background: var(--ipss-blue); border-color: var(--ipss-blue); color: #fff; font-weight: 700; }
+        .pagination .page-item.disabled { color: #9ca3af; background: #f9fafb; }
         .timeline-steps { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
         .timeline-step { flex: 1; min-width: 120px; padding: 0.5rem 0.65rem; border-radius: 6px; border: 1px solid var(--border); background: #f9fafb; font-size: 0.78rem; text-align: center; }
         .timeline-step.active { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; font-weight: 700; }
@@ -82,6 +86,7 @@
                 @endif
                 @if(auth()->user()->esAdmin())
                     <a href="{{ route('admin.panel') }}">Admin</a>
+                    <a href="{{ route('admin.usuarios.index') }}">Usuarios</a>
                 @endif
             </nav>
             <div class="user-meta">

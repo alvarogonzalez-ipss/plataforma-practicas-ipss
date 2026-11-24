@@ -9,6 +9,17 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.7.0] - 2026-11-23
+
+### Agregado
+- **Portada Institucional IPSS, Paginación y Gestión de Usuarios Admin (`feat/admin-usuarios-portada`):**
+  - `resources/views/welcome.blade.php`: portada institucional en español presentando las 3 modalidades (`Convencional`, `Convalidación`, `Clínica Tecnológica`) y acceso directo a Microsoft 365 / panel por rol.
+  - `resources/views/pagination/ipss.blade.php` + estilos `.pagination` en `layouts/app.blade.php` y `Paginator::defaultView('pagination.ipss')` en `AppServiceProvider` para renderizado limpio sin Vite.
+  - `App\Policies\UserPolicy`, `App\Http\Requests\Admin\StoreUserRequest`, `UpdateUserRequest` y `App\Http\Controllers\Admin\UserController` + vistas `resources/views/admin/usuarios/` (`index`, `create`, `edit`): listado con filtros, registro previo de usuarios `@ipss.cl`, asignación de roles y activación/desactivación de cuentas protegiendo contra auto-desactivación del administrador.
+  - `Tests\Feature\AdminUsuariosYPortadaTest`: pruebas HTTP para portada, paginación y CRUD completo de usuarios/roles Admin.
+
+---
+
 ## [0.6.0] - 2026-11-23
 
 ### Agregado
