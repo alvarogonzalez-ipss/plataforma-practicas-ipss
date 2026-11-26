@@ -3,6 +3,7 @@
 Modelo relacional generado a partir de las migraciones vigentes:
 - `database/migrations/0001_01_01_000000_create_users_table.php`
 - `database/migrations/2026_11_01_000003_create_ipss_practicas_schema.php`
+- `database/migrations/2026_11_23_000004_create_notifications_table.php`
 
 Motor objetivo: **MySQL 8.0** (`ipss_practicas_db`).
 
@@ -102,12 +103,24 @@ erDiagram
         timestamp updated_at "Nullable"
     }
 
+    notifications {
+        char_36 id PK "UUID"
+        varchar_255 type
+        varchar_255 notifiable_type "Polimorfica (App\\Models\\User)"
+        bigint_unsigned notifiable_id FK "Polimorfica hacia users.id"
+        text data "JSON payload notificacion"
+        timestamp read_at "Nullable"
+        timestamp created_at "Nullable"
+        timestamp updated_at "Nullable"
+    }
+
     users ||--o{ solicitudes : "estudiante_id (postula)"
     users ||--o{ solicitudes : "supervisor_id (supervisa)"
     users ||--o{ solicitudes : "revisado_por (evalua)"
     users ||--o{ documentos_solicitud : "subido_por (carga PDF)"
     users ||--o{ historial_estados : "usuario_id (registra cambio)"
     users ||--o{ grupo_taller_user : "estudiante_id (integra)"
+    users ||--o{ notifications : "notifiable_id (recibe alertas)"
 
     solicitudes ||--o{ documentos_solicitud : "solicitud_id (adjunta)"
     solicitudes ||--o{ historial_estados : "solicitud_id (traza)"
@@ -127,6 +140,7 @@ erDiagram
 | `solicitudes` | `INDEX` | `(anio, trimestre, estado, modalidad)` | `idx_solicitudes_filtro_coord` para bandeja del coordinador (RNF_01). |
 | `solicitudes` | `INDEX` | `(estudiante_id, estado)` | `idx_solicitudes_estudiante` para consulta rápida del estudiante. |
 | `grupo_taller_user` | `UNIQUE` | `(estudiante_id, solicitud_id)` | Impide que un estudiante inscriba la misma solicitud en más de un grupo. |
+| `notifications` | `INDEX` | `(notifiable_type, notifiable_id)` | Consulta rápida de notificaciones no leídas por usuario. |
 
 ### Reglas de Integridad Aplicadas en Dominio (Eloquent)
 1. **Modalidades y Taller de Integración (`solicitudes`):**
@@ -141,4 +155,4 @@ erDiagram
    - Valores válidos de `tipo_documento`: `ficha_inscripcion_firmada`, `certificado_antiguedad_laboral`, `certificado_cotizaciones_12m`, `rtm_inicial`, `carta_seguro_escolar`, `comprobante_inscripcion`.
    - Almacenamiento estricto en disco privado (`storage/app/private`), formato `application/pdf` y máximo 10 MB (`10240` KB).
 
-> **Nota de tablas de infraestructura Laravel:** Existen además las tablas estándar de soporte de framework (`password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`), omitidas del diagrama de dominio por no almacenar entidades de negocio IPSS.
+> **Nota de tablas de infraestructura Laravel:** Existen además las 8 tablas estándar de soporte de framework (`migrations`, `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`), omitidas del diagrama de dominio por no almacenar entidades de negocio IPSS.

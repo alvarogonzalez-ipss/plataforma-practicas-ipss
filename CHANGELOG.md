@@ -9,6 +9,13 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.8.1] - 2026-11-26
+
+### Cambiado
+- `docs/diagrama-er.md` (`docs/actualizar-diagrama-er`): incorporado el modelo de la tabla `notifications` (relación polimórfica con `users` e índice compuesto) y la tabla `migrations` en la nota de infraestructura Laravel para mantener paridad del 100% con el esquema real en MySQL 8.0.
+
+---
+
 ## [0.8.0] - 2026-11-23
 
 ### Agregado
