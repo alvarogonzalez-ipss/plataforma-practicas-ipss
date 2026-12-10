@@ -79,7 +79,10 @@
 
                 @if($solicitud->esConvencional() && $solicitud->seguro_escolar_emitido)
                     @php
-                        $seguro = $solicitud->documentos->firstWhere('tipo_documento', 'carta_seguro_escolar');
+                        $seguro = $solicitud->documentos
+                            ->where('tipo_documento', 'carta_seguro_escolar')
+                            ->sortByDesc('version')
+                            ->first();
                     @endphp
                     @if($seguro)
                         <a href="{{ route('documentos.descargar', $seguro) }}" class="btn btn-success btn-sm">
@@ -88,7 +91,10 @@
                     @endif
                 @elseif($solicitud->estado === 'aprobada')
                     @php
-                        $comprobante = $solicitud->documentos->firstWhere('tipo_documento', 'comprobante_inscripcion');
+                        $comprobante = $solicitud->documentos
+                            ->where('tipo_documento', 'comprobante_inscripcion')
+                            ->sortByDesc('version')
+                            ->first();
                     @endphp
                     @if($comprobante)
                         <a href="{{ route('documentos.descargar', $comprobante) }}" class="btn btn-success btn-sm">

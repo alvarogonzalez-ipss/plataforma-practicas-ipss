@@ -5,69 +5,69 @@
     <title>Carta de Presentación y Seguro Escolar — IPSS</title>
     <style>
         @page {
-            margin: 36px 42px;
+            margin: 26px 38px;
         }
         body {
             font-family: 'DejaVu Sans', sans-serif;
-            font-size: 11px;
-            line-height: 1.5;
+            font-size: 10px;
+            line-height: 1.4;
             color: #1f2937;
         }
         .header {
             border-bottom: 2px solid #0f3d6e;
-            padding-bottom: 10px;
-            margin-bottom: 18px;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
         }
         .header-title {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
             color: #0f3d6e;
             margin: 0;
         }
         .header-subtitle {
-            font-size: 10px;
+            font-size: 9.5px;
             color: #4b5563;
             margin: 2px 0 0 0;
         }
         .meta-bar {
             width: 100%;
-            margin-bottom: 16px;
+            margin-bottom: 10px;
             border-collapse: collapse;
         }
         .meta-bar td {
-            font-size: 10px;
+            font-size: 9.5px;
             color: #374151;
-            padding: 4px 0;
+            padding: 3px 0;
         }
         .meta-bar td.right {
             text-align: right;
         }
         .doc-title {
             text-align: center;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: bold;
             text-transform: uppercase;
             color: #111827;
-            margin: 12px 0 16px 0;
+            margin: 8px 0 10px 0;
         }
         .section-title {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: bold;
             color: #0f3d6e;
             background-color: #f3f6fa;
-            padding: 5px 8px;
+            padding: 4px 8px;
             border-left: 3px solid #0f3d6e;
-            margin: 14px 0 8px 0;
+            margin: 10px 0 6px 0;
         }
         table.info-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         table.info-table th,
         table.info-table td {
             border: 1px solid #d1d5db;
-            padding: 6px 8px;
+            padding: 4.5px 7px;
             text-align: left;
             vertical-align: top;
         }
@@ -80,31 +80,32 @@
         .legal-box {
             border: 1px solid #cbd5e1;
             background-color: #f8fafc;
-            padding: 10px 12px;
-            margin-top: 14px;
-            font-size: 10px;
+            padding: 8px 10px;
+            margin-top: 10px;
+            font-size: 9.5px;
         }
         .signatures {
             width: 100%;
-            margin-top: 38px;
+            margin-top: 28px;
             border-collapse: collapse;
+            page-break-inside: avoid;
         }
         .signatures td {
             width: 50%;
             text-align: center;
             vertical-align: bottom;
-            padding: 0 18px;
+            padding: 0 16px;
         }
         .signature-line {
             border-top: 1px solid #374151;
-            padding-top: 5px;
-            font-size: 10px;
+            padding-top: 4px;
+            font-size: 9.5px;
         }
         .footer {
-            margin-top: 24px;
+            margin-top: 16px;
             border-top: 1px solid #e5e7eb;
-            padding-top: 6px;
-            font-size: 9px;
+            padding-top: 5px;
+            font-size: 8.5px;
             color: #6b7280;
             text-align: center;
         }
@@ -156,7 +157,13 @@
         </tr>
         <tr>
             <th>Nivel Formativo</th>
-            <td>{{ ucfirst($estudiante->nivel_formativo ?? 'No especificado') }}</td>
+            <td>
+                @switch($estudiante->nivel_formativo)
+                    @case('tecnico') Técnico @break
+                    @case('ingenieria') Ingeniería @break
+                    @default No especificado
+                @endswitch
+            </td>
         </tr>
     </table>
 
