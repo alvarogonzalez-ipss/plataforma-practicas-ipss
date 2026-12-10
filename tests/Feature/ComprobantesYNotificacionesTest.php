@@ -129,4 +129,48 @@ class ComprobantesYNotificacionesTest extends TestCase
 
         $this->assertSame(0, $estudiante->fresh()->unreadNotifications()->count());
     }
+
+    public function test_panel_estudiante_enlaza_siempre_la_ultima_version_del_comprobante_y_seguro(): void
+    {
+        Storage::fake(DocumentoSolicitud::DISCO_PRIVADO);
+        Notification::fake();
+
+        $solicitudService = app(SolicitudService::class);
+        $documentoService = app(DocumentoPrivadoService::class);
+
+        $estudiante = User::factory()->estudiante(User::NIVEL_INGENIERIA)->create();
+        $coordinador = User::factory()->coordinador()->create();
+
+        $solicitud = $solicitudService->crearSolicitud($estudiante, [
+            'anio' => 2026,
+            'trimestre' => Solicitud::TRIMESTRE_T3,
+            'modalidad' => Solicitud::MODALIDAD_CLINICA,
+        ]);
+
+        // Simular una v1 previa (ej. adjunta o antigua) antes de aprobar
+        $docV1 = $documentoService->almacenarContenidoPdf(
+            $solicitud,
+            $estudiante,
+            DocumentoSolicitud::TIPO_COMPROBANTE_INSCRIPCION,
+            'comprobante_antiguo.pdf',
+            "%PDF-1.4\n%%EOF"
+        );
+
+        $solicitudService->transicionarEstado($solicitud, $coordinador, Solicitud::ESTADO_EN_REVISION);
+        $solicitud = $solicitudService->transicionarEstado($solicitud, $coordinador, Solicitud::ESTADO_APROBADA);
+
+        $docV2 = $solicitud->documentos()
+            ->where('tipo_documento', DocumentoSolicitud::TIPO_COMPROBANTE_INSCRIPCION)
+            ->orderByDesc('version')
+            ->firstOrFail();
+
+        $this->assertSame(2, $docV2->version);
+        $this->assertNotSame($docV1->id, $docV2->id);
+
+        $this->actingAs($estudiante)
+            ->get(route('estudiante.panel'))
+            ->assertOk()
+            ->assertSee(route('documentos.descargar', $docV2), false)
+            ->assertDontSee(route('documentos.descargar', $docV1), false);
+    }
 }

@@ -8,6 +8,7 @@ use App\Models\GrupoTallerUser;
 use App\Models\HistorialEstado;
 use App\Models\Solicitud;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 
@@ -58,10 +59,9 @@ class SolicitudesPracticasSeeder extends Seeder
             DocumentoSolicitud::TIPO_FICHA_FIRMADA,
             'ficha_inscripcion_camila_munoz.pdf'
         );
-        $this->registrarDocumentoPrivado(
+        $this->registrarSeguroEscolarDomPdf(
             $solCamila,
             $coordInformatica,
-            DocumentoSolicitud::TIPO_CARTA_SEGURO_ESCOLAR,
             'carta_seguro_escolar_camila_munoz.pdf'
         );
         $this->sincronizarHistorial($solCamila, [
@@ -188,6 +188,11 @@ class SolicitudesPracticasSeeder extends Seeder
             DocumentoSolicitud::TIPO_RTM_INICIAL,
             'rtm_inicial_matias_contreras.pdf'
         );
+        $this->registrarComprobanteInscripcionDomPdf(
+            $solMatias,
+            $coordInformatica,
+            'comprobante_inscripcion_matias_contreras.pdf'
+        );
         $this->sincronizarHistorial($solMatias, [
             ['anterior' => null, 'nuevo' => Solicitud::ESTADO_ENVIADA, 'autor' => $matias, 'motivo' => null],
             ['anterior' => Solicitud::ESTADO_ENVIADA, 'nuevo' => Solicitud::ESTADO_EN_REVISION, 'autor' => $coordInformatica, 'motivo' => null],
@@ -258,6 +263,8 @@ class SolicitudesPracticasSeeder extends Seeder
             'benjamin.vargas@ipss.cl',
         ];
 
+        $solicitudesEquipo1 = [];
+
         foreach ($emailsEquipo1 as $email) {
             $estudiante = User::where('email', $email)->firstOrFail();
             $solicitud = Solicitud::updateOrCreate(
@@ -282,13 +289,6 @@ class SolicitudesPracticasSeeder extends Seeder
                 ]
             );
 
-            $slug = str_replace(['@ipss.cl', '.'], ['', '_'], $email);
-            $this->registrarDocumentoPrivado(
-                $solicitud,
-                $estudiante,
-                DocumentoSolicitud::TIPO_COMPROBANTE_INSCRIPCION,
-                "comprobante_clinica_{$slug}.pdf"
-            );
             $this->sincronizarHistorial($solicitud, [
                 ['anterior' => null, 'nuevo' => Solicitud::ESTADO_ENVIADA, 'autor' => $estudiante, 'motivo' => null],
                 ['anterior' => Solicitud::ESTADO_ENVIADA, 'nuevo' => Solicitud::ESTADO_EN_REVISION, 'autor' => $coordInformatica, 'motivo' => null],
@@ -296,6 +296,17 @@ class SolicitudesPracticasSeeder extends Seeder
             ]);
 
             $this->vincularIntegranteGrupo($grupoPortal, $estudiante, $solicitud);
+            $solicitudesEquipo1[] = ['solicitud' => $solicitud, 'email' => $email];
+        }
+
+        // Emitir Comprobante PDF real con todos los integrantes ya vinculados al grupo
+        foreach ($solicitudesEquipo1 as $item) {
+            $slug = str_replace(['@ipss.cl', '.'], ['', '_'], $item['email']);
+            $this->registrarComprobanteInscripcionDomPdf(
+                $item['solicitud'],
+                $coordInformatica,
+                "comprobante_clinica_{$slug}.pdf"
+            );
         }
 
         // Equipo 2 (T1 Técnico): 2 integrantes (cumple mínimo de 2 y deja 1 cupo libre hasta máx 3)
@@ -337,13 +348,16 @@ class SolicitudesPracticasSeeder extends Seeder
                 ]
             );
 
-            $slug = str_replace(['@ipss.cl', '.'], ['', '_'], $email);
-            $this->registrarDocumentoPrivado(
-                $solicitud,
-                $estudiante,
-                DocumentoSolicitud::TIPO_COMPROBANTE_INSCRIPCION,
-                "comprobante_clinica_{$slug}.pdf"
-            );
+            // Limpiar comprobante placeholder heredado de versiones anteriores mientras siga en revisión
+            $solicitud->documentos()
+                ->where('tipo_documento', DocumentoSolicitud::TIPO_COMPROBANTE_INSCRIPCION)
+                ->where('peso_kb', '<=', 1)
+                ->get()
+                ->each(function (DocumentoSolicitud $doc): void {
+                    Storage::disk(DocumentoSolicitud::DISCO_PRIVADO)->delete($doc->ruta_privada);
+                    $doc->delete();
+                });
+
             $this->sincronizarHistorial($solicitud, [
                 ['anterior' => null, 'nuevo' => Solicitud::ESTADO_ENVIADA, 'autor' => $estudiante, 'motivo' => null],
                 ['anterior' => Solicitud::ESTADO_ENVIADA, 'nuevo' => Solicitud::ESTADO_EN_REVISION, 'autor' => $coordInformatica, 'motivo' => null],
@@ -354,8 +368,74 @@ class SolicitudesPracticasSeeder extends Seeder
     }
 
     /**
-     * Genera un archivo PDF semilla mínimo en el disco privado (storage/app/private)
-     * y registra su metadato de forma idempotente.
+     * Genera la Carta de Seguro Escolar real con DomPDF en el disco privado de forma idempotente.
+     */
+    private function registrarSeguroEscolarDomPdf(
+        Solicitud $solicitud,
+        User $autor,
+        string $nombreOriginal
+    ): DocumentoSolicitud {
+        $solicitud->load(['estudiante', 'revisor', 'supervisor']);
+
+        $folio = sprintf('IPSS-SEG-%d-%s-%05d', $solicitud->anio, $solicitud->trimestre, $solicitud->id);
+        $fechaEmision = ($solicitud->fecha_resolucion ?? now())->format('d/m/Y');
+
+        $binarioPdf = Pdf::loadView('pdf.seguro-escolar', [
+            'solicitud' => $solicitud,
+            'estudiante' => $solicitud->estudiante,
+            'revisor' => $solicitud->revisor ?? $autor,
+            'folio' => $folio,
+            'fechaEmision' => $fechaEmision,
+        ])->setPaper('letter', 'portrait')->output();
+
+        return $this->guardarDocumentoPrivadoIdempotente(
+            $solicitud,
+            $autor,
+            DocumentoSolicitud::TIPO_CARTA_SEGURO_ESCOLAR,
+            $nombreOriginal,
+            $binarioPdf
+        );
+    }
+
+    /**
+     * Genera el Comprobante Oficial de Inscripción real con DomPDF en el disco privado de forma idempotente.
+     */
+    private function registrarComprobanteInscripcionDomPdf(
+        Solicitud $solicitud,
+        User $autor,
+        string $nombreOriginal
+    ): DocumentoSolicitud {
+        $solicitud->load([
+            'estudiante',
+            'revisor',
+            'supervisor',
+            'membresiaGrupoTaller.grupoTaller.estudiantes',
+        ]);
+
+        $folio = sprintf('IPSS-COMP-%d-%s-%05d', $solicitud->anio, $solicitud->trimestre, $solicitud->id);
+        $fechaEmision = ($solicitud->fecha_resolucion ?? now())->format('d/m/Y');
+
+        $binarioPdf = Pdf::loadView('pdf.comprobante-inscripcion', [
+            'solicitud' => $solicitud,
+            'estudiante' => $solicitud->estudiante,
+            'revisor' => $solicitud->revisor ?? $autor,
+            'grupo' => $solicitud->membresiaGrupoTaller?->grupoTaller,
+            'folio' => $folio,
+            'fechaEmision' => $fechaEmision,
+        ])->setPaper('letter', 'portrait')->output();
+
+        return $this->guardarDocumentoPrivadoIdempotente(
+            $solicitud,
+            $autor,
+            DocumentoSolicitud::TIPO_COMPROBANTE_INSCRIPCION,
+            $nombreOriginal,
+            $binarioPdf
+        );
+    }
+
+    /**
+     * Genera un archivo PDF semilla con contenido legible (no en blanco) para adjuntos del estudiante
+     * en el disco privado (storage/app/private) y registra su metadato de forma idempotente.
      */
     private function registrarDocumentoPrivado(
         Solicitud $solicitud,
@@ -363,14 +443,65 @@ class SolicitudesPracticasSeeder extends Seeder
         string $tipoDocumento,
         string $nombreOriginal
     ): DocumentoSolicitud {
+        $solicitud->loadMissing('estudiante');
+        $estudiante = $solicitud->estudiante;
+
+        $etiquetas = [
+            DocumentoSolicitud::TIPO_FICHA_FIRMADA => 'Ficha de Inscripcion de Practica Profesional Firmada',
+            DocumentoSolicitud::TIPO_CERTIFICADO_ANTIGUEDAD => 'Certificado de Antiguedad Laboral',
+            DocumentoSolicitud::TIPO_CERTIFICADO_COTIZACIONES => 'Certificado de Cotizaciones Previsionales (Min. 12 Meses)',
+            DocumentoSolicitud::TIPO_RTM_INICIAL => 'Registro Tecnico Metodologico (RTM) Inicial',
+            DocumentoSolicitud::TIPO_CARTA_SEGURO_ESCOLAR => 'Carta de Presentacion y Seguro Escolar',
+            DocumentoSolicitud::TIPO_COMPROBANTE_INSCRIPCION => 'Comprobante Oficial de Inscripcion',
+        ];
+
+        $lineas = [
+            'INSTITUTO PROFESIONAL SAN SEBASTIAN (IPSS)',
+            'Plataforma de Gestion de Practicas Profesionales - Documento de Muestra',
+            '-----------------------------------------------------------------------',
+            'Tipo de documento: '.($etiquetas[$tipoDocumento] ?? $tipoDocumento),
+            'Archivo original: '.$nombreOriginal,
+            'Solicitud: #'.$solicitud->id.' | Periodo: '.$solicitud->anio.' - '.$solicitud->trimestre,
+            'Modalidad: '.strtoupper(str_replace('_', ' ', $solicitud->modalidad)).' | Estado: '.strtoupper($solicitud->estado),
+            '-----------------------------------------------------------------------',
+            'Estudiante: '.($estudiante?->name ?? 'N/A').' (RUT: '.($estudiante?->rut ?? 'N/A').')',
+            'Correo institucional: '.($estudiante?->email ?? 'N/A'),
+            'Carrera: '.($estudiante?->carrera ?? 'N/A'),
+        ];
+
+        if ($solicitud->empresa_nombre) {
+            $lineas[] = 'Empresa / Centro de Practica: '.$solicitud->empresa_nombre.' ('.($solicitud->empresa_rut ?? 'Sin RUT').')';
+        }
+        if ($solicitud->supervisor_empresa_nombre) {
+            $lineas[] = 'Supervisor Empresa: '.$solicitud->supervisor_empresa_nombre.' - '.($solicitud->supervisor_empresa_email ?? '');
+        }
+        if ($solicitud->meses_experiencia_declarados !== null) {
+            $lineas[] = 'Experiencia laboral declarada: '.$solicitud->meses_experiencia_declarados.' meses';
+        }
+        $lineas[] = '-----------------------------------------------------------------------';
+        $lineas[] = 'Documento semilla generado automaticamente para pruebas locales IPSS.';
+
+        $contenidoPdfSemilla = $this->construirPdfTextoSimple($lineas);
+
+        return $this->guardarDocumentoPrivadoIdempotente(
+            $solicitud,
+            $autor,
+            $tipoDocumento,
+            $nombreOriginal,
+            $contenidoPdfSemilla
+        );
+    }
+
+    private function guardarDocumentoPrivadoIdempotente(
+        Solicitud $solicitud,
+        User $autor,
+        string $tipoDocumento,
+        string $nombreOriginal,
+        string $contenidoBinario
+    ): DocumentoSolicitud {
         $rutaPrivada = "solicitudes/{$solicitud->anio}/{$solicitud->trimestre}/solicitud_{$solicitud->id}/{$tipoDocumento}.pdf";
 
-        $contenidoPdfSemilla = "%PDF-1.4\n1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n"
-            ."2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n"
-            ."3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>endobj\n"
-            ."xref\n0 4\n0000000000 65535 f \ntrailer<< /Root 1 0 R /Size 4 >>\nstartxref\n0\n%%EOF\n";
-
-        Storage::disk(DocumentoSolicitud::DISCO_PRIVADO)->put($rutaPrivada, $contenidoPdfSemilla);
+        Storage::disk(DocumentoSolicitud::DISCO_PRIVADO)->put($rutaPrivada, $contenidoBinario);
 
         return DocumentoSolicitud::updateOrCreate(
             [
@@ -383,9 +514,63 @@ class SolicitudesPracticasSeeder extends Seeder
                 'nombre_original' => $nombreOriginal,
                 'ruta_privada' => $rutaPrivada,
                 'mime_type' => DocumentoSolicitud::MIME_PDF,
-                'peso_kb' => 1,
+                'peso_kb' => max(1, (int) ceil(strlen($contenidoBinario) / 1024)),
             ]
         );
+    }
+
+    /**
+     * Construye un PDF 1.4 valido con tabla xref exacta y texto visible en WinAnsiEncoding.
+     *
+     * @param  list<string>  $lineas
+     */
+    private function construirPdfTextoSimple(array $lineas): string
+    {
+        $comandos = ['BT', '/F1 11 Tf', '54 740 Td', '16 TL'];
+
+        foreach ($lineas as $indice => $linea) {
+            $codificada = iconv('UTF-8', 'Windows-1252//TRANSLIT//IGNORE', $linea);
+            $textoSeguro = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $codificada !== false ? $codificada : $linea);
+
+            if ($indice === 0) {
+                $comandos[] = '/F1 13 Tf';
+                $comandos[] = "({$textoSeguro}) Tj";
+                $comandos[] = '/F1 10 Tf';
+            } else {
+                $comandos[] = "T* ({$textoSeguro}) Tj";
+            }
+        }
+
+        $comandos[] = 'ET';
+        $stream = implode("\n", $comandos)."\n";
+
+        $objetos = [
+            1 => "<< /Type /Catalog /Pages 2 0 R >>",
+            2 => "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            3 => "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            4 => "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+            5 => '<< /Length '.strlen($stream)." >>\nstream\n{$stream}endstream",
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [0 => 0];
+
+        foreach ($objetos as $id => $cuerpo) {
+            $offsets[$id] = strlen($pdf);
+            $pdf .= "{$id} 0 obj\n{$cuerpo}\nendobj\n";
+        }
+
+        $xrefOffset = strlen($pdf);
+        $pdf .= "xref\n0 ".(count($objetos) + 1)."\n";
+        $pdf .= "0000000000 65535 f \n";
+        foreach ($objetos as $id => $_) {
+            $pdf .= sprintf("%010d 00000 n \n", $offsets[$id]);
+        }
+
+        $pdf .= "trailer\n<< /Size ".(count($objetos) + 1)." /Root 1 0 R >>\n";
+        $pdf .= "startxref\n{$xrefOffset}\n%%EOF\n";
+
+        return $pdf;
     }
 
     /**

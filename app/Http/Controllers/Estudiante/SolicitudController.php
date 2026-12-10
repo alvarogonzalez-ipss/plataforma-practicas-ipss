@@ -19,7 +19,12 @@ class SolicitudController extends Controller
     {
         $solicitudes = $request->user()
             ->solicitudes()
-            ->with(['documentos', 'historialEstados.usuario', 'membresiaGrupoTaller.grupoTaller.estudiantes', 'supervisor'])
+            ->with([
+                'documentos' => fn ($q) => $q->orderByDesc('version')->orderByDesc('id'),
+                'historialEstados.usuario',
+                'membresiaGrupoTaller.grupoTaller.estudiantes',
+                'supervisor',
+            ])
             ->latest('id')
             ->get();
 

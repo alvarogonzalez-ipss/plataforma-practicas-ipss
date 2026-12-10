@@ -87,6 +87,11 @@ class SeedersInstitucionalesTest extends TestCase
         $this->assertTrue(
             $convalidacionAprobada->documentos()->where('tipo_documento', DocumentoSolicitud::TIPO_RTM_INICIAL)->exists()
         );
+        $comprobanteConvalidacion = $convalidacionAprobada->documentos()
+            ->where('tipo_documento', DocumentoSolicitud::TIPO_COMPROBANTE_INSCRIPCION)
+            ->first();
+        $this->assertNotNull($comprobanteConvalidacion);
+        $this->assertGreaterThan(10, $comprobanteConvalidacion->peso_kb);
 
         // 3. Clínica Tecnológica: sin empresa externa, taller grupal y grupos estrictamente entre 2 y 3 integrantes
         $clinicas = Solicitud::porModalidad(Solicitud::MODALIDAD_CLINICA)->get();

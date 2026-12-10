@@ -9,6 +9,17 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.8.2] - 2026-12-10
+
+### Corregido
+- **Generación de PDFs semilla reales y descarga de última versión (`fix/pdfs-reales-y-version-panel`):**
+  - `App\Http\Controllers\Estudiante\SolicitudController` y `resources/views/estudiante/panel.blade.php`: ordenado de documentos por `version` descendente para que los botones de descarga de Seguro Escolar y Comprobante de Inscripción apunten siempre a la última versión emitida.
+  - `Database\Seeders\SolicitudesPracticasSeeder`: emisión real con DomPDF para la Carta de Seguro Escolar (`solicitud_1`) y los Comprobantes Oficiales de Inscripción de todas las solicitudes aprobadas (incluyendo Convalidación y Clínica Tecnológica con integrantes vinculados), generación de PDFs legibles para adjuntos semilla y limpieza de comprobantes vacíos en solicitudes `en_revision`.
+  - `resources/views/pdf/seguro-escolar.blade.php`: ajuste de márgenes y espaciado para que la Carta de Seguro Escolar y sus firmas quepan limpiamente en 1 sola página tamaño carta, corrigiendo además la tilde en `Nivel Formativo`.
+  - `Tests\Feature\ComprobantesYNotificacionesTest` y `Tests\Feature\SeedersInstitucionalesTest`: pruebas de regresión validando la descarga de última versión en panel y la emisión real del comprobante semilla en Convalidación aprobada.
+
+---
+
 ## [0.8.1] - 2026-11-26
 
 ### Cambiado
