@@ -9,6 +9,119 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.9.0] - 2026-12-11
+
+### Agregado
+- **Exportación CSV, Traducción ES, Validación RUT Chileno, CI y Guía TI/QA (`feat/cierre-calidad-exportacion-ci`):**
+  - `lang/es/` (`validation.php`, `auth.php`, `pagination.php`, `passwords.php`): localización completa al español de mensajes de validación, autenticación y atributos de formulario.
+  - `App\Rules\RutChileno`: validación estricta de formato y dígito verificador Módulo 11 aplicada en `StoreSolicitudRequest`, `SubsanarSolicitudRequest`, `StoreUserRequest`, `UpdateUserRequest`, `UserFactory` y seeders institucionales.
+  - `Coordinador\RevisionSolicitudController::exportar` y `Coordinador\GrupoTallerController::exportar`: exportación de nóminas filtradas en CSV UTF-8 con BOM para Excel (`;`) y sanitización contra inyección de fórmulas (ISO/IEC 25010), con botones directos en las vistas de Coordinación.
+  - `.github/workflows/ci.yml`: pipeline automático de GitHub Actions ejecutando `vendor/bin/pint --test` y `php artisan test` en PHP 8.3 sobre `develop` y `main`.
+  - `docs/despliegue-qa-ti.md`: guía técnica de despliegue, configuración Microsoft Entra ID, SMTP, permisos de almacenamiento privado y checklist de pruebas de humo para traspaso al Área de TI del IPSS.
+  - `Tests\Feature\ExportacionYCalidadTest`: suite automatizada para exportaciones CSV con filtros, sanitización anti-fórmulas, validación de RUT chileno y mensajes en español.
+
+### Cambiado
+- `.env.example`: agregadas variables `MAIL_*` y `MICROSOFT_ALLOWED_DOMAIN=ipss.cl`.
+- `README.md`, `AGENTS.md` y `CLAUDE.md`: actualizados al stack real (`PHP 8.3+` / `Laravel 13`) y enlazados a la documentación de despliegue QA/TI.
+
+---
+
+## [0.8.2] - 2026-12-10
+
+### Corregido
+- **Generación de PDFs semilla reales y descarga de última versión (`fix/pdfs-reales-y-version-panel`):**
+  - `App\Http\Controllers\Estudiante\SolicitudController` y `resources/views/estudiante/panel.blade.php`: ordenado de documentos por `version` descendente para que los botones de descarga de Seguro Escolar y Comprobante de Inscripción apunten siempre a la última versión emitida.
+  - `Database\Seeders\SolicitudesPracticasSeeder`: emisión real con DomPDF para la Carta de Seguro Escolar (`solicitud_1`) y los Comprobantes Oficiales de Inscripción de todas las solicitudes aprobadas (incluyendo Convalidación y Clínica Tecnológica con integrantes vinculados), generación de PDFs legibles para adjuntos semilla y limpieza de comprobantes vacíos en solicitudes `en_revision`.
+  - `resources/views/pdf/seguro-escolar.blade.php`: ajuste de márgenes y espaciado para que la Carta de Seguro Escolar y sus firmas quepan limpiamente en 1 sola página tamaño carta, corrigiendo además la tilde en `Nivel Formativo`.
+  - `Tests\Feature\ComprobantesYNotificacionesTest` y `Tests\Feature\SeedersInstitucionalesTest`: pruebas de regresión validando la descarga de última versión en panel y la emisión real del comprobante semilla en Convalidación aprobada.
+
+---
+
+## [0.8.1] - 2026-11-26
+
+### Cambiado
+- `docs/diagrama-er.md` (`docs/actualizar-diagrama-er`): incorporado el modelo de la tabla `notifications` (relación polimórfica con `users` e índice compuesto) y la tabla `migrations` en la nota de infraestructura Laravel para mantener paridad del 100% con el esquema real en MySQL 8.0.
+
+---
+
+## [0.8.0] - 2026-11-23
+
+### Agregado
+- **Comprobante PDF de Inscripción y Notificaciones de Estado (`feat/comprobantes-notificaciones`):**
+  - `App\Services\ComprobanteInscripcionService` y `resources/views/pdf/comprobante-inscripcion.blade.php`: emisión automática en `storage/app/private` del Comprobante Oficial de Inscripción en PDF al aprobar solicitudes de `convalidacion` (con aviso EVA) y `clinica_tecnologica` (con equipo de taller).
+  - `database/migrations/2026_11_23_000004_create_notifications_table.php`: tabla estándar `notifications` para notificaciones in-app.
+  - `App\Notifications\SolicitudEstadoActualizadoNotification`: envío automático por canales `database` y `mail` tras confirmar transiciones de estado desde Coordinación (`DB::afterCommit`).
+  - `App\Http\Controllers\NotificacionController` y alertas en `resources/views/estudiante/panel.blade.php` para visualizar notificaciones recientes, marcarlas como leídas y descargar el Comprobante PDF.
+  - `Tests\Feature\ComprobantesYNotificacionesTest`: pruebas automatizadas de emisión privada del comprobante PDF, despacho por correo/BD y lectura de notificaciones.
+
+---
+
+## [0.7.0] - 2026-11-23
+
+### Agregado
+- **Portada Institucional IPSS, Paginación y Gestión de Usuarios Admin (`feat/admin-usuarios-portada`):**
+  - `resources/views/welcome.blade.php`: portada institucional en español presentando las 3 modalidades (`Convencional`, `Convalidación`, `Clínica Tecnológica`) y acceso directo a Microsoft 365 / panel por rol.
+  - `resources/views/pagination/ipss.blade.php` + estilos `.pagination` en `layouts/app.blade.php` y `Paginator::defaultView('pagination.ipss')` en `AppServiceProvider` para renderizado limpio sin Vite.
+  - `App\Policies\UserPolicy`, `App\Http\Requests\Admin\StoreUserRequest`, `UpdateUserRequest` y `App\Http\Controllers\Admin\UserController` + vistas `resources/views/admin/usuarios/` (`index`, `create`, `edit`): listado con filtros, registro previo de usuarios `@ipss.cl`, asignación de roles y activación/desactivación de cuentas protegiendo contra auto-desactivación del administrador.
+  - `Tests\Feature\AdminUsuariosYPortadaTest`: pruebas HTTP para portada, paginación y CRUD completo de usuarios/roles Admin.
+
+---
+
+## [0.6.0] - 2026-11-23
+
+### Agregado
+- **Controladores, FormRequests y Vistas Blade (`feat/controladores-vistas-practicas`):**
+  - `App\Http\Requests\Estudiante\StoreSolicitudRequest`, `SubsanarSolicitudRequest`, `StoreGrupoTallerRequest` y `Coordinador\TransicionarEstadoRequest` (junto al trait `ExtraeArchivosPdf`): validación estricta por modalidad, `mimetypes:application/pdf`, límite de 10 MB y motivo obligatorio al observar o rechazar.
+  - `App\Http\Controllers\DocumentoSolicitudController`: descarga segura vía `StreamedResponse` desde `storage/app/private` autorizada por `DocumentoSolicitudPolicy`.
+  - `App\Http\Controllers\Estudiante\SolicitudController` y `GrupoTallerController`: creación de postulaciones por modalidad, barra de seguimiento en tiempo real, subsanación documental con versionamiento, anulación y gestión de grupos de Clínica Tecnológica (2–3 integrantes).
+  - `App\Http\Controllers\Coordinador\RevisionSolicitudController` y `GrupoTallerController`: bandeja paginada con filtros por año, trimestre (`T1`/`T2`/`T3`), estado, modalidad y búsqueda por estudiante/RUT; resolución de estados, asignación de supervisor y validación de grupos.
+  - `App\Http\Controllers\Supervisor\PanelController` y `Admin\PanelController`: paneles operativos con visibilidad acotada por rol.
+  - Vistas Blade en `resources/views/layouts/app.blade.php`, `partials/`, `estudiante/`, `coordinador/`, `supervisor/` y `admin/`.
+  - `Tests\Feature\ControladoresYVistasTest`: pruebas HTTP completas cubriendo las 3 modalidades, descarga privada autenticada, validación de formularios y paneles por rol.
+
+---
+
+## [0.5.0] - 2026-11-23
+
+### Agregado
+- **Autenticación Microsoft 365 (SSO) y Control de Acceso RBAC (`feat/autenticacion-rbac`):**
+  - `App\Services\AutenticacionInstitucionalService`: validación de dominio institucional (`@ipss.cl` y subdominios), vinculación/aprovisionamiento automático desde Microsoft 365 y redirección por rol.
+  - `App\Http\Controllers\Auth\MicrosoftAuthController` y `AuthController` + `LoginLocalRequest` + vista `resources/views/auth/login.blade.php`: flujo OAuth2 con `laravel/socialite` + `socialiteproviders/microsoft` y login local restringido a ambientes `local`/`testing`.
+  - Middlewares `EnsureUserHasRole` (`rol`) y `EnsureUserIsActive` (`activo`) registrados en `bootstrap/app.php` y aplicados sobre rutas base por rol en `routes/web.php`.
+  - Policies `SolicitudPolicy`, `DocumentoSolicitudPolicy` y `GrupoTallerPolicy` registradas en `AppServiceProvider` junto con el evento `SocialiteWasCalled` para Microsoft.
+  - `Tests\Feature\AuthRbacTest`: pruebas de integración para SSO Microsoft 365 (mock Socialite), bloqueo de correos externos, usuarios inactivos, middlewares RBAC y las 3 Policies de dominio.
+
+### Cambiado
+- `config/services.php`: configuración del proveedor `microsoft` (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_REDIRECT_URI`, `MICROSOFT_TENANT_ID`).
+
+---
+
+## [0.4.0] - 2026-11-23
+
+### Agregado
+- **Capa de Servicios de Negocio y Seguro Escolar PDF (`feat/servicios-negocio-pdf`):**
+  - `App\Services\DocumentoPrivadoService`: carga, versionamiento automático (`version`), validación estricta de PDF (máx. 10 MB) y descarga autenticada por *stream* desde `storage/app/private` (ISO/IEC 25010).
+  - `App\Services\SeguroEscolarService` y `resources/views/pdf/seguro-escolar.blade.php`: emisión automática de la Carta de Presentación y Seguro Escolar en PDF (`barryvdh/laravel-dompdf`) exclusivamente al aprobar solicitudes `convencional`.
+  - `App\Services\SolicitudService`: creación normalizada por modalidad (`convencional`, `convalidacion` con mín. 12 meses, `clinica_tecnologica` sin empresa externa), máquina de estados controlada (`enviada` -> `en_revision` -> `con_observaciones` / `rechazada` -> `aprobada` / `anulada`), registro atómico en `historial_estados`, activación de recordatorio EVA en convalidación y subsanación de observaciones con versionado documental.
+  - `App\Services\GrupoTallerService`: creación, incorporación con bloqueo pesimista (`lockForUpdate`), salida y validación de grupos de Taller de Integración en `clinica_tecnologica` respetando el límite estricto de 2 a 3 integrantes.
+  - `Tests\Feature\ServiciosNegocioTest`: suite de pruebas de integración cubriendo flujo completo de las 3 modalidades, generación real de PDF Seguro Escolar, almacenamiento privado, versionado, rechazo de transiciones inválidas y regla de cupos en grupos.
+
+---
+
+## [0.3.0] - 2026-11-02
+
+### Agregado
+- **Seeders Institucionales y Pruebas de Integridad (`feat/seeders-institucionales`):**
+  - `Database\Seeders\UsersInstitucionalesSeeder`: cuentas institucionales idempotentes (`@ipss.cl`) para los 4 roles (`admin`, `coordinador`, `supervisor`, `estudiante`) distribuidas entre carreras técnicas (`T1`) e ingenierías (`T3`).
+  - `Database\Seeders\SolicitudesPracticasSeeder`: escenarios reales de las 3 modalidades (`convencional`, `convalidacion` y `clinica_tecnologica`), documentos PDF semilla en almacenamiento privado (`storage/app/private`), historial de estados con motivos obligatorios y 2 equipos en `grupos_taller` (de 2 y 3 integrantes).
+  - `Tests\Feature\SeedersInstitucionalesTest`: suite de pruebas automatizadas validando idempotencia, cumplimiento de reglas críticas por modalidad, motivos obligatorios en rechazos/observaciones y aislamiento total respecto al directorio público (ISO/IEC 25010).
+
+### Cambiado
+- `Database\Seeders\DatabaseSeeder`: integración de los seeders institucionales manteniendo activos los eventos de validación de los modelos Eloquent.
+- `Database\Factories\UserFactory`: soporte por defecto para RUT chileno, correos `@ipss.cl` y estados de fábrica por rol (`estudiante()`, `coordinador()`, `supervisor()`, `admin()`).
+
+---
+
 ## [0.2.0] - 2026-11-02
 
 ### Agregado

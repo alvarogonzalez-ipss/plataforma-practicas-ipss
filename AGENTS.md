@@ -1,9 +1,9 @@
 # Contexto del Proyecto: Plataforma de Gestión de Prácticas IPSS
 
 ## Stack y Entorno
-- Framework: Laravel 11 (PHP 8.2+) con vistas Blade.
+- Framework: Laravel 13 (PHP 8.3+) con vistas Blade.
 - Base de datos: MySQL 8.0 en Docker local expuesta en el puerto `3307` (`DB_DATABASE=ipss_practicas_db`).
-- Paquetes instalados: `laravel/socialite` + `socialiteproviders/microsoft` (SSO MS365), `barryvdh/laravel-dompdf` (Seguro Escolar).
+- Paquetes instalados: `laravel/socialite` + `socialiteproviders/microsoft` (SSO MS365), `barryvdh/laravel-dompdf` (Seguro Escolar y Comprobante PDF).
 
 ## Reglas de Negocio Críticas (No violar)
 1. **3 Modalidades de Práctica:**
