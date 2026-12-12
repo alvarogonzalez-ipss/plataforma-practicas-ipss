@@ -7,8 +7,10 @@
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f6fa; color: #1f2937; line-height: 1.55; }
-        header.hero-nav { background: #0f3d6e; color: #ffffff; padding: 1rem 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
-        header.hero-nav .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; }
+        header.hero-nav { background: #0f3d6e; color: #ffffff; padding: 0.6rem 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+        header.hero-nav .brand { display: inline-flex; align-items: center; gap: 0.85rem; color: #ffffff; text-decoration: none; }
+        header.hero-nav .brand-logo { height: 46px; width: auto; display: block; }
+        header.hero-nav .brand-title { border-left: 1px solid rgba(255, 255, 255, 0.28); padding-left: 0.85rem; font-weight: 600; font-size: 0.98rem; letter-spacing: 0.01em; }
         .btn { display: inline-block; padding: 0.6rem 1.15rem; border-radius: 6px; font-weight: 600; text-decoration: none; font-size: 0.92rem; }
         .btn-white { background: #ffffff; color: #0f3d6e; }
         .btn-primary { background: #0f3d6e; color: #ffffff; }
@@ -27,7 +29,10 @@
 </head>
 <body>
     <header class="hero-nav">
-        <div class="brand">Instituto Profesional San Sebastián (IPSS) — Prácticas y Titulación</div>
+        <a href="{{ url('/') }}" class="brand">
+            <img src="{{ asset('img/logo_ipss.png') }}" alt="Instituto Profesional San Sebastián (IPSS)" class="brand-logo">
+            <span class="brand-title">Prácticas y Titulación</span>
+        </a>
         <div>
             @auth
                 <a href="{{ route('dashboard') }}" class="btn btn-white">Ir a mi Panel</a>
