@@ -9,6 +9,23 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [0.9.0] - 2026-12-11
+
+### Agregado
+- **Exportación CSV, Traducción ES, Validación RUT Chileno, CI y Guía TI/QA (`feat/cierre-calidad-exportacion-ci`):**
+  - `lang/es/` (`validation.php`, `auth.php`, `pagination.php`, `passwords.php`): localización completa al español de mensajes de validación, autenticación y atributos de formulario.
+  - `App\Rules\RutChileno`: validación estricta de formato y dígito verificador Módulo 11 aplicada en `StoreSolicitudRequest`, `SubsanarSolicitudRequest`, `StoreUserRequest`, `UpdateUserRequest`, `UserFactory` y seeders institucionales.
+  - `Coordinador\RevisionSolicitudController::exportar` y `Coordinador\GrupoTallerController::exportar`: exportación de nóminas filtradas en CSV UTF-8 con BOM para Excel (`;`) y sanitización contra inyección de fórmulas (ISO/IEC 25010), con botones directos en las vistas de Coordinación.
+  - `.github/workflows/ci.yml`: pipeline automático de GitHub Actions ejecutando `vendor/bin/pint --test` y `php artisan test` en PHP 8.3 sobre `develop` y `main`.
+  - `docs/despliegue-qa-ti.md`: guía técnica de despliegue, configuración Microsoft Entra ID, SMTP, permisos de almacenamiento privado y checklist de pruebas de humo para traspaso al Área de TI del IPSS.
+  - `Tests\Feature\ExportacionYCalidadTest`: suite automatizada para exportaciones CSV con filtros, sanitización anti-fórmulas, validación de RUT chileno y mensajes en español.
+
+### Cambiado
+- `.env.example`: agregadas variables `MAIL_*` y `MICROSOFT_ALLOWED_DOMAIN=ipss.cl`.
+- `README.md`, `AGENTS.md` y `CLAUDE.md`: actualizados al stack real (`PHP 8.3+` / `Laravel 13`) y enlazados a la documentación de despliegue QA/TI.
+
+---
+
 ## [0.8.2] - 2026-12-10
 
 ### Corregido

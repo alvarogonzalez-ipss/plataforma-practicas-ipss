@@ -167,4 +167,3 @@ class EloquentModelsTest extends TestCase
         $grupo->estudiantes()->attach($estudiantes[3]->id, ['solicitud_id' => $solicitudes[3]->id]);
     }
 }
-

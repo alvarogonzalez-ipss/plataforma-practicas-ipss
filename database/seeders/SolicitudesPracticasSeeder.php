@@ -8,6 +8,7 @@ use App\Models\GrupoTallerUser;
 use App\Models\HistorialEstado;
 use App\Models\Solicitud;
 use App\Models\User;
+use App\Rules\RutChileno;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -39,7 +40,7 @@ class SolicitudesPracticasSeeder extends Seeder
                 'modalidad' => Solicitud::MODALIDAD_CONVENCIONAL,
                 'estado' => Solicitud::ESTADO_APROBADA,
                 'empresa_nombre' => 'Servicios Tecnológicos Andinos SpA',
-                'empresa_rut' => '76.543.210-9',
+                'empresa_rut' => RutChileno::formatear(76543210),
                 'supervisor_empresa_nombre' => 'Marcelo Navarro Díaz',
                 'supervisor_empresa_email' => 'mnavarro@tecnoandinos.cl',
                 'supervisor_empresa_telefono' => '+56987654321',
@@ -80,7 +81,7 @@ class SolicitudesPracticasSeeder extends Seeder
                 'modalidad' => Solicitud::MODALIDAD_CONVENCIONAL,
                 'estado' => Solicitud::ESTADO_ENVIADA,
                 'empresa_nombre' => 'Soluciones Digitales Sur Ltda.',
-                'empresa_rut' => '77.123.456-K',
+                'empresa_rut' => RutChileno::formatear(77123456),
                 'supervisor_empresa_nombre' => 'Andrea Poblete Vera',
                 'supervisor_empresa_email' => 'apoblete@solucionessur.cl',
                 'supervisor_empresa_telefono' => '+56991234567',
@@ -115,7 +116,7 @@ class SolicitudesPracticasSeeder extends Seeder
                 'modalidad' => Solicitud::MODALIDAD_CONVENCIONAL,
                 'estado' => Solicitud::ESTADO_CON_OBSERVACIONES,
                 'empresa_nombre' => 'Comercializadora Pacífico S.A.',
-                'empresa_rut' => '96.876.543-1',
+                'empresa_rut' => RutChileno::formatear(96876543),
                 'supervisor_empresa_nombre' => 'Jorge Henríquez Mora',
                 'supervisor_empresa_email' => 'jhenriquez@compacifico.cl',
                 'supervisor_empresa_telefono' => '+56976543210',
@@ -155,7 +156,7 @@ class SolicitudesPracticasSeeder extends Seeder
                 'modalidad' => Solicitud::MODALIDAD_CONVALIDACION,
                 'estado' => Solicitud::ESTADO_APROBADA,
                 'empresa_nombre' => 'Fintech Austral S.A.',
-                'empresa_rut' => '76.998.877-6',
+                'empresa_rut' => RutChileno::formatear(76998877),
                 'supervisor_empresa_nombre' => 'Claudia Sanhueza León',
                 'supervisor_empresa_email' => 'csanhueza@fintechaustral.cl',
                 'supervisor_empresa_telefono' => '+56982223344',
@@ -210,7 +211,7 @@ class SolicitudesPracticasSeeder extends Seeder
                 'modalidad' => Solicitud::MODALIDAD_CONVALIDACION,
                 'estado' => Solicitud::ESTADO_RECHAZADA,
                 'empresa_nombre' => 'Consultora Gestión Integral Ltda.',
-                'empresa_rut' => '78.112.233-4',
+                'empresa_rut' => RutChileno::formatear(78112233),
                 'supervisor_empresa_nombre' => 'Esteban Bravo Núñez',
                 'supervisor_empresa_email' => 'ebravo@gestionintegral.cl',
                 'supervisor_empresa_telefono' => '+56971112233',
@@ -545,10 +546,10 @@ class SolicitudesPracticasSeeder extends Seeder
         $stream = implode("\n", $comandos)."\n";
 
         $objetos = [
-            1 => "<< /Type /Catalog /Pages 2 0 R >>",
-            2 => "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            3 => "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-            4 => "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            3 => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+            4 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
             5 => '<< /Length '.strlen($stream)." >>\nstream\n{$stream}endstream",
         ];
 

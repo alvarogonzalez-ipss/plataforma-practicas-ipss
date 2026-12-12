@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\User;
+use App\Rules\RutChileno;
 use App\Services\AutenticacionInstitucionalService;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,7 +22,7 @@ class StoreUserRequest extends FormRequest
     public function rules(AutenticacionInstitucionalService $authService): array
     {
         return [
-            'rut' => ['nullable', 'string', 'max:15', 'unique:users,rut'],
+            'rut' => ['nullable', 'string', 'max:15', new RutChileno, 'unique:users,rut'],
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',

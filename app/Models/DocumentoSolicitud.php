@@ -104,4 +104,3 @@ class DocumentoSolicitud extends Model
         return Storage::disk(self::DISCO_PRIVADO)->exists($this->ruta_privada);
     }
 }
-

@@ -74,7 +74,7 @@ class AdminUsuariosYPortadaTest extends TestCase
 
         // Crea usuario institucional válido
         $this->post(route('admin.usuarios.store'), [
-            'rut' => '16.999.888-7',
+            'rut' => '16.999.888-4',
             'name' => 'Nuevo Supervisor IPSS',
             'email' => 'nuevo.supervisor@ipss.cl',
             'rol' => User::ROL_SUPERVISOR,
@@ -87,7 +87,7 @@ class AdminUsuariosYPortadaTest extends TestCase
 
         // Admin edita rol y desactiva mediante toggle
         $this->put(route('admin.usuarios.update', $creado), [
-            'rut' => '16.999.888-7',
+            'rut' => '16.999.888-4',
             'name' => 'Supervisor Promovido a Coordinador',
             'rol' => User::ROL_COORDINADOR,
             'activo' => '1',

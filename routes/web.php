@@ -69,10 +69,12 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
         ->middleware('rol:'.User::ROL_COORDINADOR.','.User::ROL_ADMIN)
         ->group(function (): void {
             Route::get('/panel', [RevisionSolicitudController::class, 'index'])->name('panel');
+            Route::get('/solicitudes/exportar', [RevisionSolicitudController::class, 'exportar'])->name('solicitudes.exportar');
             Route::get('/solicitudes/{solicitud}', [RevisionSolicitudController::class, 'show'])->name('solicitudes.show');
             Route::post('/solicitudes/{solicitud}/estado', [RevisionSolicitudController::class, 'transicionar'])->name('solicitudes.transicionar');
 
             Route::get('/grupos', [CoordinadorGrupoTallerController::class, 'index'])->name('grupos.index');
+            Route::get('/grupos/exportar', [CoordinadorGrupoTallerController::class, 'exportar'])->name('grupos.exportar');
             Route::post('/grupos/{grupo}/validar', [CoordinadorGrupoTallerController::class, 'validar'])->name('grupos.validar');
         });
 

@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->string('rut', 15)->nullable()->unique()->after('id');
             $table->enum('rol', ['estudiante', 'coordinador', 'supervisor', 'admin'])
-                  ->default('estudiante')->after('email');
+                ->default('estudiante')->after('email');
             $table->string('carrera', 120)->nullable()->after('rol');
             $table->enum('nivel_formativo', ['tecnico', 'ingenieria'])->nullable()->after('carrera');
             $table->string('microsoft_id')->nullable()->unique()->after('password');
@@ -39,7 +39,7 @@ return new class extends Migration
                 'con_observaciones',
                 'rechazada',
                 'aprobada',
-                'anulada'
+                'anulada',
             ])->default('enviada');
 
             // Datos Centro de Práctica / Empresa (Obligatorios en Convencional/Convalidación, nulos en Clínica)
@@ -78,7 +78,7 @@ return new class extends Migration
                 'certificado_cotizaciones_12m',
                 'rtm_inicial',
                 'carta_seguro_escolar',
-                'comprobante_inscripcion'
+                'comprobante_inscripcion',
             ]);
             $table->string('nombre_original', 255);
             $table->string('ruta_privada', 255); // En storage/app/private/

@@ -8,7 +8,10 @@
             <h1 style="margin:0;">Grupos de Taller de Integración (Clínica Tecnológica)</h1>
             <p class="muted" style="margin:0;">Validación de equipos conformados por 2 a 3 integrantes.</p>
         </div>
-        <a href="{{ route('coordinador.panel') }}" class="btn btn-secondary btn-sm">Volver a Bandeja</a>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a href="{{ route('coordinador.grupos.exportar', request()->query()) }}" class="btn btn-success btn-sm">Exportar Grupos CSV</a>
+            <a href="{{ route('coordinador.panel') }}" class="btn btn-secondary btn-sm">Volver a Bandeja</a>
+        </div>
     </div>
 
     <div class="card">

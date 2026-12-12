@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Rules\RutChileno;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -19,7 +20,7 @@ class UsersInstitucionalesSeeder extends Seeder
         $usuarios = [
             // Administrador General
             [
-                'rut' => '15.234.567-8',
+                'rut' => RutChileno::formatear(15234567),
                 'name' => 'Administrador Plataforma IPSS',
                 'email' => 'admin.practicas@ipss.cl',
                 'rol' => User::ROL_ADMIN,
@@ -30,7 +31,7 @@ class UsersInstitucionalesSeeder extends Seeder
 
             // Coordinadores de Prácticas
             [
-                'rut' => '16.345.678-5',
+                'rut' => RutChileno::formatear(16345678),
                 'name' => 'Carolina Méndez Torres',
                 'email' => 'coordinador.informatica@ipss.cl',
                 'rol' => User::ROL_COORDINADOR,
@@ -39,7 +40,7 @@ class UsersInstitucionalesSeeder extends Seeder
                 'microsoft_id' => 'ms365-coord-001',
             ],
             [
-                'rut' => '14.876.543-2',
+                'rut' => RutChileno::formatear(14876543),
                 'name' => 'Rodrigo Fuentes Alarcón',
                 'email' => 'coordinador.negocios@ipss.cl',
                 'rol' => User::ROL_COORDINADOR,
@@ -50,7 +51,7 @@ class UsersInstitucionalesSeeder extends Seeder
 
             // Docentes Supervisores
             [
-                'rut' => '17.456.789-3',
+                'rut' => RutChileno::formatear(17456789),
                 'name' => 'Patricio Vergara Bustos',
                 'email' => 'supervisor.informatica@ipss.cl',
                 'rol' => User::ROL_SUPERVISOR,
@@ -59,7 +60,7 @@ class UsersInstitucionalesSeeder extends Seeder
                 'microsoft_id' => 'ms365-sup-001',
             ],
             [
-                'rut' => '18.567.890-K',
+                'rut' => RutChileno::formatear(18567890),
                 'name' => 'Daniela Riquelme Lagos',
                 'email' => 'supervisor.redes@ipss.cl',
                 'rol' => User::ROL_SUPERVISOR,
@@ -70,7 +71,7 @@ class UsersInstitucionalesSeeder extends Seeder
 
             // Estudiantes — Práctica Convencional
             [
-                'rut' => '20.111.222-3',
+                'rut' => RutChileno::formatear(20111222),
                 'name' => 'Camila Muñoz Salazar',
                 'email' => 'camila.munoz@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -79,7 +80,7 @@ class UsersInstitucionalesSeeder extends Seeder
                 'microsoft_id' => 'ms365-est-001',
             ],
             [
-                'rut' => '21.222.333-4',
+                'rut' => RutChileno::formatear(21222333),
                 'name' => 'Diego Soto Valenzuela',
                 'email' => 'diego.soto@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -88,7 +89,7 @@ class UsersInstitucionalesSeeder extends Seeder
                 'microsoft_id' => 'ms365-est-002',
             ],
             [
-                'rut' => '20.333.444-5',
+                'rut' => RutChileno::formatear(20333444),
                 'name' => 'Valentina Rojas Pizarro',
                 'email' => 'valentina.rojas@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -99,7 +100,7 @@ class UsersInstitucionalesSeeder extends Seeder
 
             // Estudiantes — Convalidación
             [
-                'rut' => '19.444.555-6',
+                'rut' => RutChileno::formatear(19444555),
                 'name' => 'Matías Contreras Espinoza',
                 'email' => 'matias.contreras@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -108,7 +109,7 @@ class UsersInstitucionalesSeeder extends Seeder
                 'microsoft_id' => 'ms365-est-004',
             ],
             [
-                'rut' => '19.555.666-7',
+                'rut' => RutChileno::formatear(19555666),
                 'name' => 'Francisca Silva Tapia',
                 'email' => 'francisca.silva@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -119,7 +120,7 @@ class UsersInstitucionalesSeeder extends Seeder
 
             // Estudiantes — Clínica Tecnológica (Equipo 1: 3 integrantes en T3 Ingeniería)
             [
-                'rut' => '21.666.777-8',
+                'rut' => RutChileno::formatear(21666777),
                 'name' => 'Sebastián Morales Aravena',
                 'email' => 'sebastian.morales@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -128,7 +129,7 @@ class UsersInstitucionalesSeeder extends Seeder
                 'microsoft_id' => 'ms365-est-006',
             ],
             [
-                'rut' => '21.777.888-9',
+                'rut' => RutChileno::formatear(21777888),
                 'name' => 'Catalina Castro Garrido',
                 'email' => 'catalina.castro@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -137,7 +138,7 @@ class UsersInstitucionalesSeeder extends Seeder
                 'microsoft_id' => 'ms365-est-007',
             ],
             [
-                'rut' => '21.888.999-0',
+                'rut' => RutChileno::formatear(21888999),
                 'name' => 'Benjamín Vargas Figueroa',
                 'email' => 'benjamin.vargas@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -148,7 +149,7 @@ class UsersInstitucionalesSeeder extends Seeder
 
             // Estudiantes — Clínica Tecnológica (Equipo 2: 2 integrantes en T1 Técnico, 1 cupo libre)
             [
-                'rut' => '22.123.456-7',
+                'rut' => RutChileno::formatear(22123456),
                 'name' => 'Javiera Herrera Sepúlveda',
                 'email' => 'javiera.herrera@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
@@ -157,7 +158,7 @@ class UsersInstitucionalesSeeder extends Seeder
                 'microsoft_id' => 'ms365-est-009',
             ],
             [
-                'rut' => '22.234.567-8',
+                'rut' => RutChileno::formatear(22234567),
                 'name' => 'Nicolás Pérez Carrasco',
                 'email' => 'nicolas.perez@ipss.cl',
                 'rol' => User::ROL_ESTUDIANTE,
