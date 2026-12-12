@@ -19,14 +19,16 @@ El sistema automatiza el flujo para un volumen aproximado de **250 estudiantes p
 
 ## 2. Stack Tecnológico y Seguridad
 
-* **Backend:** PHP 8.2+ / Laravel 11 (Arquitectura MVC)
+* **Backend:** PHP 8.3+ / Laravel 13 (Arquitectura MVC)
 * **Base de Datos:** MySQL Server 8.0 (Contenedor Docker local en puerto `3307`)
 * **Paquetes Clave:**
   * `laravel/socialite` + `socialiteproviders/microsoft` (SSO Microsoft 365)
-  * `barryvdh/laravel-dompdf` (Emisión automática de Seguro Escolar)
-* **Lineamientos de Seguridad (ISO/IEC 25010):**
+  * `barryvdh/laravel-dompdf` (Emisión automática de Seguro Escolar y Comprobantes PDF)
+* **Calidad y Seguridad (ISO/IEC 25010):**
   * **Repositorio Documental Privado:** El 100% de los documentos PDF se almacenan fuera del directorio público (`storage/app/private`) y se sirven mediante *streams* autenticados y autorizados por rol.
-  * **Separación de Ambientes:** Desarrollo validado en entorno local; la revisión de seguridad, despliegue en ambiente **QA** y paso a **Producción** son gestionados exclusivamente por el **Área de TI del IPSS**.
+  * **Validación y Localización:** Mensajes de validación en español (`lang/es/`), regla de RUT chileno Módulo 11 (`App\Rules\RutChileno`) y exportación CSV en Coordinación con sanitización anti inyección de fórmulas.
+  * **Integración Continua (CI):** Workflow automático en `.github/workflows/ci.yml` ejecutando `vendor/bin/pint --test` y `php artisan test` en cada PR.
+  * **Separación de Ambientes:** Desarrollo validado en entorno local; la revisión de seguridad, despliegue en ambiente **QA** y paso a **Producción** son gestionados exclusivamente por el **Área de TI del IPSS** (ver [docs/despliegue-qa-ti.md](docs/despliegue-qa-ti.md)).
 
 ---
 
@@ -35,7 +37,7 @@ El sistema automatiza el flujo para un volumen aproximado de **250 estudiantes p
 Sigue estos pasos para levantar el entorno local completo en menos de 3 minutos:
 
 ### Requisitos previos
-* PHP >= 8.2, Composer y Docker (con Docker Compose).
+* PHP >= 8.3, Composer y Docker (con Docker Compose).
 
 ### Paso a paso
 ```bash
@@ -99,3 +101,4 @@ Las ramas `main` y `develop` se encuentran protegidas. **Está bloqueado el `git
 * `resources/views/coordinador/` — Bandeja de revisión, filtros trimestrales (T1/T3) y resolución de solicitudes.
 * `resources/views/pdf/` — Plantillas Blade para generación automática de Seguro Escolar y comprobantes.
 * `storage/app/private/` — Almacenamiento aislado de documentos PDF (ignorado en Git).
+* `docs/` — [Diagrama Entidad-Relación](docs/diagrama-er.md) y [Guía de Despliegue QA/TI](docs/despliegue-qa-ti.md).

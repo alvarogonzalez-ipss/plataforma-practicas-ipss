@@ -5,6 +5,7 @@ namespace App\Http\Requests\Estudiante;
 use App\Http\Requests\Concerns\ExtraeArchivosPdf;
 use App\Models\DocumentoSolicitud;
 use App\Models\Solicitud;
+use App\Rules\RutChileno;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -35,7 +36,7 @@ class StoreSolicitudRequest extends FormRequest
         if ($modalidad === Solicitud::MODALIDAD_CONVENCIONAL) {
             $reglas = array_merge($reglas, [
                 'empresa_nombre' => ['required', 'string', 'max:150'],
-                'empresa_rut' => ['required', 'string', 'max:20'],
+                'empresa_rut' => ['required', 'string', 'max:20', new RutChileno],
                 'supervisor_empresa_nombre' => ['required', 'string', 'max:120'],
                 'supervisor_empresa_email' => ['required', 'email', 'max:120'],
                 'supervisor_empresa_telefono' => ['nullable', 'string', 'max:30'],
@@ -44,7 +45,7 @@ class StoreSolicitudRequest extends FormRequest
         } elseif ($modalidad === Solicitud::MODALIDAD_CONVALIDACION) {
             $reglas = array_merge($reglas, [
                 'empresa_nombre' => ['required', 'string', 'max:150'],
-                'empresa_rut' => ['nullable', 'string', 'max:20'],
+                'empresa_rut' => ['nullable', 'string', 'max:20', new RutChileno],
                 'supervisor_empresa_nombre' => ['nullable', 'string', 'max:120'],
                 'supervisor_empresa_email' => ['nullable', 'email', 'max:120'],
                 'supervisor_empresa_telefono' => ['nullable', 'string', 'max:30'],

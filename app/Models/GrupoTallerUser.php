@@ -72,4 +72,3 @@ class GrupoTallerUser extends Pivot
         return $this->belongsTo(Solicitud::class, 'solicitud_id');
     }
 }
-

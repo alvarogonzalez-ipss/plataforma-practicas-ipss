@@ -8,7 +8,10 @@
             <h1 style="margin:0;">Bandeja de Revisión — Coordinación IPSS</h1>
             <p class="muted" style="margin:0;">Gestión de solicitudes por trimestre (T1 Técnicos / T3 Ingenierías) y modalidad.</p>
         </div>
-        <a href="{{ route('coordinador.grupos.index') }}" class="btn btn-secondary">Gestionar Grupos Clínica</a>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a href="{{ route('coordinador.solicitudes.exportar', request()->query()) }}" class="btn btn-success">Exportar Nómina CSV</a>
+            <a href="{{ route('coordinador.grupos.index') }}" class="btn btn-secondary">Gestionar Grupos Clínica</a>
+        </div>
     </div>
 
     <div class="grid-4" style="margin-bottom:1.25rem;">

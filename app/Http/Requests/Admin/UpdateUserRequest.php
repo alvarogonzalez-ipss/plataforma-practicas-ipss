@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\User;
+use App\Rules\RutChileno;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +28,7 @@ class UpdateUserRequest extends FormRequest
         $esMismoAdmin = $this->user()?->id === $target->id;
 
         return [
-            'rut' => ['nullable', 'string', 'max:15', Rule::unique('users', 'rut')->ignore($target->id)],
+            'rut' => ['nullable', 'string', 'max:15', new RutChileno, Rule::unique('users', 'rut')->ignore($target->id)],
             'name' => ['required', 'string', 'max:255'],
             'rol' => [
                 'required',

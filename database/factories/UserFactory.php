@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Rules\RutChileno;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ class UserFactory extends Factory
         $correlativo = fake()->unique()->numberBetween(12000000, 24999999);
 
         return [
-            'rut' => number_format($correlativo, 0, '', '.').'-'.fake()->randomElement(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'K']),
+            'rut' => RutChileno::formatear($correlativo),
             'name' => fake()->name(),
             'email' => fake()->unique()->userName().'@ipss.cl',
             'rol' => User::ROL_ESTUDIANTE,

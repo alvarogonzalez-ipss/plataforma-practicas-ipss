@@ -5,6 +5,7 @@ namespace App\Http\Requests\Estudiante;
 use App\Http\Requests\Concerns\ExtraeArchivosPdf;
 use App\Models\DocumentoSolicitud;
 use App\Models\Solicitud;
+use App\Rules\RutChileno;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SubsanarSolicitudRequest extends FormRequest
@@ -28,7 +29,7 @@ class SubsanarSolicitudRequest extends FormRequest
 
         return [
             'empresa_nombre' => ['sometimes', 'required', 'string', 'max:150'],
-            'empresa_rut' => ['nullable', 'string', 'max:20'],
+            'empresa_rut' => ['nullable', 'string', 'max:20', new RutChileno],
             'supervisor_empresa_nombre' => ['nullable', 'string', 'max:120'],
             'supervisor_empresa_email' => ['nullable', 'email', 'max:120'],
             'supervisor_empresa_telefono' => ['nullable', 'string', 'max:30'],
