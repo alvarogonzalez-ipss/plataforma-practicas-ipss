@@ -9,6 +9,16 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [1.0.1] - 2026-12-12
+
+### Agregado
+- **Logo Institucional IPSS en todas las páginas (`feat/logo-institucional-ipss`):**
+  - `resources/img/logo_ipss.png` y `public/img/logo_ipss.png`: incorporación del isotipo y logotipo oficial del IPSS.
+  - `resources/views/layouts/app.blade.php`, `resources/views/welcome.blade.php` y `resources/views/auth/login.blade.php`: barra institucional con el logo en la esquina superior izquierda en portada, inicio de sesión y todos los paneles por rol.
+  - `Tests\Feature\AdminUsuariosYPortadaTest`: verificación automatizada de renderizado del logo en `/`, `/login` y panel autenticado.
+
+---
+
 ## [0.9.0] - 2026-12-11
 
 ### Agregado
