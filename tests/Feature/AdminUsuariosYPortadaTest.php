@@ -15,17 +15,27 @@ class AdminUsuariosYPortadaTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
+            ->assertSee('img/logo_ipss.png', false)
             ->assertSee('Plataforma de Gestión de Prácticas Profesionales')
             ->assertSee('Práctica Convencional')
             ->assertSee('Convalidación Laboral')
             ->assertSee('Clínica Tecnológica')
             ->assertSee('Ingresar con Microsoft 365');
 
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('img/logo_ipss.png', false);
+
         $estudiante = User::factory()->estudiante()->create();
         $this->actingAs($estudiante)
             ->get('/')
             ->assertOk()
             ->assertSee('Ir a mi Panel');
+
+        $this->actingAs($estudiante)
+            ->get(route('estudiante.panel'))
+            ->assertOk()
+            ->assertSee('img/logo_ipss.png', false);
     }
 
     public function test_paginacion_personalizada_ipss_se_renderiza_sin_svgs_tailwind_en_bandeja(): void

@@ -15,8 +15,11 @@
         }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg-page); color: var(--text); line-height: 1.5; }
-        header.topbar { background: var(--ipss-blue); color: #fff; padding: 0.85rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+        header.topbar { background: var(--ipss-blue); color: #fff; padding: 0.55rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
         header.topbar a { color: #fff; text-decoration: none; font-weight: 600; }
+        .brand-link { display: inline-flex; align-items: center; gap: 0.75rem; }
+        .brand-logo { height: 44px; width: auto; display: block; }
+        .brand-title { border-left: 1px solid rgba(255, 255, 255, 0.28); padding-left: 0.75rem; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.01em; }
         nav.nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: 0.9rem; }
         nav.nav-links a { opacity: 0.9; }
         nav.nav-links a:hover { opacity: 1; text-decoration: underline; }
@@ -68,7 +71,10 @@
 <body>
     <header class="topbar">
         <div>
-            <a href="{{ route('dashboard') }}">Prácticas Profesionales — IPSS</a>
+            <a href="{{ route('dashboard') }}" class="brand-link">
+                <img src="{{ asset('img/logo_ipss.png') }}" alt="Instituto Profesional San Sebastián (IPSS)" class="brand-logo">
+                <span class="brand-title">Prácticas Profesionales</span>
+            </a>
         </div>
         @auth
             <nav class="nav-links">
