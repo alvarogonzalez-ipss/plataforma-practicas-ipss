@@ -81,14 +81,6 @@ class SolicitudEstadoActualizadoNotification extends Notification
 
     private function etiquetaEstado(string $estado): string
     {
-        return match ($estado) {
-            Solicitud::ESTADO_ENVIADA => 'Enviada',
-            Solicitud::ESTADO_EN_REVISION => 'En revisión',
-            Solicitud::ESTADO_CON_OBSERVACIONES => 'Con observaciones',
-            Solicitud::ESTADO_RECHAZADA => 'Rechazada',
-            Solicitud::ESTADO_APROBADA => 'Aprobada',
-            Solicitud::ESTADO_ANULADA => 'Anulada',
-            default => $estado,
-        };
+        return Solicitud::etiquetaEstado($estado);
     }
 }

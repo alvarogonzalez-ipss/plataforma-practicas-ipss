@@ -17,7 +17,7 @@
     <div class="grid-4" style="margin-bottom:1.25rem;">
         @foreach($estados as $est)
             <div class="card" style="margin-bottom:0; text-align:center;">
-                <div class="muted">{{ strtoupper(str_replace('_', ' ', $est)) }}</div>
+                <div class="muted">{{ mb_strtoupper(\App\Models\Solicitud::etiquetaEstado($est)) }}</div>
                 <div style="font-size:1.5rem; font-weight:700; color:#0f3d6e;">{{ $resumenEstados[$est] ?? 0 }}</div>
             </div>
         @endforeach
@@ -52,7 +52,7 @@
                 <select id="estado" name="estado">
                     <option value="">Todos</option>
                     @foreach($estados as $est)
-                        <option value="{{ $est }}" @selected($filtros['estado'] === $est)>{{ strtoupper(str_replace('_', ' ', $est)) }}</option>
+                        <option value="{{ $est }}" @selected($filtros['estado'] === $est)>{{ \App\Models\Solicitud::etiquetaEstado($est) }}</option>
                     @endforeach
                 </select>
             </div>
