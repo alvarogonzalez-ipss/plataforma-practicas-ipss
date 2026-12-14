@@ -116,7 +116,13 @@
             @foreach($solicitud->historialEstados as $item)
                 <tr>
                     <td>{{ $item->created_at?->format('d/m/Y H:i') }}</td>
-                    <td>{{ $item->estado_anterior ? $item->estado_anterior.' ➔ ' : '' }}<strong>{{ $item->estado_nuevo }}</strong></td>
+                    <td>
+                        @if($item->estado_anterior)
+                            @include('partials.estado-badge', ['estado' => $item->estado_anterior])
+                            <span class="muted" style="margin:0 0.25rem;">➔</span>
+                        @endif
+                        @include('partials.estado-badge', ['estado' => $item->estado_nuevo])
+                    </td>
                     <td>{{ $item->usuario?->name }}</td>
                     <td>{{ $item->motivo_u_observacion ?? '—' }}</td>
                 </tr>
