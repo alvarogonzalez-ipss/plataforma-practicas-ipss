@@ -9,6 +9,17 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [1.0.2] - 2026-12-14
+
+### Corregido
+- **Etiquetas legibles para estados de solicitudes en vistas y trazabilidad (`fix/etiquetas-estados-solicitudes`):**
+  - `App\Models\Solicitud`: incorporación de `ETIQUETAS_ESTADO` y `Solicitud::etiquetaEstado()` como fuente única de etiquetas legibles en español con tildes (`Enviada`, `En revisión`, `Con observaciones`, `Rechazada`, `Aprobada`, `Anulada`).
+  - `resources/views/partials/detalle-solicitud-info.blade.php` y `resources/views/partials/estado-badge.blade.php`: renderizado de transiciones en el historial mediante badges institucionales formateados en lugar de mostrar valores crudos de base de datos (`en_revision`, `con_observaciones`).
+  - `resources/views/coordinador/panel.blade.php`, `resources/views/coordinador/solicitudes/show.blade.php` y `App\Notifications\SolicitudEstadoActualizadoNotification`: unificación de etiquetas de estado en tarjetas resumen, selectores, aviso de estado terminal y notificaciones.
+  - `Tests\Feature\ControladoresYVistasTest`: verificación automatizada de etiquetas de estado legibles sin guiones bajos visibles en historial y panel de coordinación.
+
+---
+
 ## [1.0.1] - 2026-12-12
 
 ### Agregado

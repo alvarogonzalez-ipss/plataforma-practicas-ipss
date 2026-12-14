@@ -26,7 +26,7 @@
                         <select id="estado_nuevo" name="estado_nuevo" required>
                             @foreach($transicionesDisponibles as $estadoPosible)
                                 <option value="{{ $estadoPosible }}" @selected(old('estado_nuevo') === $estadoPosible)>
-                                    {{ strtoupper(str_replace('_', ' ', $estadoPosible)) }}
+                                    {{ \App\Models\Solicitud::etiquetaEstado($estadoPosible) }}
                                 </option>
                             @endforeach
                         </select>
@@ -55,7 +55,7 @@
         </div>
     @else
         <div class="card">
-            <p class="muted" style="margin:0;">Esta solicitud se encuentra en un estado terminal ({{ $solicitud->estado }}) y no admite nuevas transiciones.</p>
+            <p class="muted" style="margin:0;">Esta solicitud se encuentra en un estado terminal ({{ \App\Models\Solicitud::etiquetaEstado($solicitud->estado) }}) y no admite nuevas transiciones.</p>
         </div>
     @endif
 @endsection

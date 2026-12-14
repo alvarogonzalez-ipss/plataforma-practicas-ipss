@@ -246,4 +246,43 @@ class ControladoresYVistasTest extends TestCase
             ->assertOk()
             ->assertSee('Panel General de Administración IPSS');
     }
+
+    public function test_vistas_muestran_etiquetas_legibles_de_estados_sin_guiones_bajos(): void
+    {
+        $estudiante = User::factory()->estudiante(User::NIVEL_TECNICO)->create();
+        $coordinador = User::factory()->coordinador()->create();
+
+        $solicitud = Solicitud::create([
+            'estudiante_id' => $estudiante->id,
+            'anio' => 2026,
+            'trimestre' => Solicitud::TRIMESTRE_T1,
+            'modalidad' => Solicitud::MODALIDAD_CLINICA,
+            'estado' => Solicitud::ESTADO_ENVIADA,
+            'funciones_declaradas' => 'Proyecto Clínica IPSS.',
+            'fecha_envio' => now(),
+        ]);
+
+        $this->actingAs($coordinador)
+            ->post(route('coordinador.solicitudes.transicionar', $solicitud), [
+                'estado_nuevo' => Solicitud::ESTADO_EN_REVISION,
+            ])
+            ->assertRedirect(route('coordinador.solicitudes.show', $solicitud));
+
+        $this->assertSame('En revisión', Solicitud::etiquetaEstado(Solicitud::ESTADO_EN_REVISION));
+        $this->assertSame('Con observaciones', Solicitud::etiquetaEstado(Solicitud::ESTADO_CON_OBSERVACIONES));
+
+        $this->actingAs($coordinador)
+            ->get(route('coordinador.solicitudes.show', $solicitud))
+            ->assertOk()
+            ->assertSee('En revisión')
+            ->assertSee('Con observaciones')
+            ->assertDontSee('<strong>en_revision</strong>', false)
+            ->assertDontSee('enviada ➔', false);
+
+        $this->actingAs($coordinador)
+            ->get(route('coordinador.panel'))
+            ->assertOk()
+            ->assertSee('EN REVISIÓN')
+            ->assertSee('En revisión');
+    }
 }

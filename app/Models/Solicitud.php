@@ -46,6 +46,15 @@ class Solicitud extends Model
         self::ESTADO_ANULADA,
     ];
 
+    public const ETIQUETAS_ESTADO = [
+        self::ESTADO_ENVIADA => 'Enviada',
+        self::ESTADO_EN_REVISION => 'En revisión',
+        self::ESTADO_CON_OBSERVACIONES => 'Con observaciones',
+        self::ESTADO_RECHAZADA => 'Rechazada',
+        self::ESTADO_APROBADA => 'Aprobada',
+        self::ESTADO_ANULADA => 'Anulada',
+    ];
+
     public const ESTADOS_CON_MOTIVO_OBLIGATORIO = [
         self::ESTADO_CON_OBSERVACIONES,
         self::ESTADO_RECHAZADA,
@@ -245,5 +254,14 @@ class Solicitud extends Model
     public static function requiereMotivo(string $estado): bool
     {
         return in_array($estado, self::ESTADOS_CON_MOTIVO_OBLIGATORIO, true);
+    }
+
+    public static function etiquetaEstado(?string $estado): string
+    {
+        if ($estado === null || $estado === '') {
+            return '';
+        }
+
+        return self::ETIQUETAS_ESTADO[$estado] ?? ucfirst(str_replace('_', ' ', $estado));
     }
 }
