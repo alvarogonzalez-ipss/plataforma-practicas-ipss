@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div class="page-header" style="margin-bottom:0.5rem;">
             <h1 style="margin:0;">Nueva Postulación de Práctica</h1>
             <a href="{{ route('estudiante.panel') }}" class="btn btn-secondary btn-sm">Volver al panel</a>
         </div>

@@ -3,15 +3,15 @@
 @section('title', 'Panel del Estudiante — Prácticas IPSS')
 
 @section('content')
-    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-        <div>
+    <div class="card page-header">
+        <div class="page-header-text">
             <h1 style="margin-bottom:0.25rem;">Mis Postulaciones a Práctica Profesional</h1>
             <p class="muted" style="margin:0;">
                 {{ auth()->user()->carrera ?? 'Estudiante IPSS' }}
                 @if(auth()->user()->rut) — RUT {{ auth()->user()->rut }} @endif
             </p>
         </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <div class="header-actions">
             <a href="{{ route('estudiante.solicitudes.create') }}" class="btn btn-primary">+ Nueva Postulación</a>
             <a href="{{ route('estudiante.grupos.index') }}" class="btn btn-secondary">Grupos Clínica Tecnológica</a>
         </div>
@@ -72,7 +72,7 @@
                 </div>
             @endif
 
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.75rem;">
+            <div class="action-group" style="margin-top:0.75rem;">
                 <a href="{{ route('estudiante.solicitudes.show', $solicitud) }}" class="btn btn-primary btn-sm">
                     {{ $solicitud->estado === 'con_observaciones' ? 'Ver y Subsanar Observaciones' : 'Ver Detalle y Documentos' }}
                 </a>

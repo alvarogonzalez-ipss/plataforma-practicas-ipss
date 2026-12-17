@@ -3,28 +3,28 @@
 @section('title', 'Bandeja de Coordinación — Prácticas IPSS')
 
 @section('content')
-    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-        <div>
+    <div class="card page-header">
+        <div class="page-header-text">
             <h1 style="margin:0;">Bandeja de Revisión — Coordinación IPSS</h1>
             <p class="muted" style="margin:0;">Gestión de solicitudes por trimestre (T1 Técnicos / T3 Ingenierías) y modalidad.</p>
         </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <div class="header-actions">
             <a href="{{ route('coordinador.solicitudes.exportar', request()->query()) }}" class="btn btn-success">Exportar Nómina CSV</a>
             <a href="{{ route('coordinador.grupos.index') }}" class="btn btn-secondary">Gestionar Grupos Clínica</a>
         </div>
     </div>
 
-    <div class="grid-4" style="margin-bottom:1.25rem;">
+    <div class="kpi-grid">
         @foreach($estados as $est)
-            <div class="card" style="margin-bottom:0; text-align:center;">
-                <div class="muted">{{ mb_strtoupper(\App\Models\Solicitud::etiquetaEstado($est)) }}</div>
-                <div style="font-size:1.5rem; font-weight:700; color:#0f3d6e;">{{ $resumenEstados[$est] ?? 0 }}</div>
+            <div class="card kpi-card">
+                <div class="kpi-label">{{ mb_strtoupper(\App\Models\Solicitud::etiquetaEstado($est)) }}</div>
+                <div class="kpi-value">{{ $resumenEstados[$est] ?? 0 }}</div>
             </div>
         @endforeach
     </div>
 
     <div class="card">
-        <form method="GET" action="{{ route('coordinador.panel') }}" class="grid-4" style="align-items:flex-end;">
+        <form method="GET" action="{{ route('coordinador.panel') }}" class="grid-4 filter-form">
             <div>
                 <label for="anio">Año</label>
                 <input id="anio" name="anio" type="number" value="{{ $filtros['anio'] }}" placeholder="2026">
@@ -56,11 +56,11 @@
                     @endforeach
                 </select>
             </div>
-            <div style="grid-column: span 2;">
+            <div class="span-2">
                 <label for="buscar">Buscar estudiante (Nombre, RUT o Correo)</label>
                 <input id="buscar" name="buscar" type="text" value="{{ $filtros['buscar'] }}" placeholder="Ej: Camila, 20.111...">
             </div>
-            <div style="display:flex; gap:0.5rem;">
+            <div class="filter-actions">
                 <button type="submit" class="btn btn-primary">Filtrar</button>
                 <a href="{{ route('coordinador.panel') }}" class="btn btn-secondary">Limpiar</a>
             </div>
@@ -68,41 +68,47 @@
     </div>
 
     <div class="card">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Estudiante</th>
-                    <th>Período</th>
-                    <th>Modalidad</th>
-                    <th>Estado</th>
-                    <th>Fecha Envío</th>
-                    <th>Acción</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($solicitudes as $sol)
+        <div class="table-responsive">
+            <table class="table-mobile-cards">
+                <thead>
                     <tr>
-                        <td>{{ $sol->id }}</td>
-                        <td>
-                            <strong>{{ $sol->estudiante->name }}</strong><br>
-                            <span class="muted">{{ $sol->estudiante->rut ?? $sol->estudiante->email }}</span>
-                        </td>
-                        <td>{{ $sol->anio }} {{ $sol->trimestre }}</td>
-                        <td>{{ strtoupper(str_replace('_', ' ', $sol->modalidad)) }}</td>
-                        <td>@include('partials.estado-badge', ['estado' => $sol->estado])</td>
-                        <td>{{ $sol->fecha_envio?->format('d/m/Y') }}</td>
-                        <td>
-                            <a href="{{ route('coordinador.solicitudes.show', $sol) }}" class="btn btn-primary btn-sm">Revisar</a>
-                        </td>
+                        <th>#</th>
+                        <th>Estudiante</th>
+                        <th>Período</th>
+                        <th>Modalidad</th>
+                        <th>Estado</th>
+                        <th>Fecha Envío</th>
+                        <th>Acción</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="muted">No hay solicitudes que coincidan con los filtros aplicados.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse($solicitudes as $sol)
+                        <tr>
+                            <td data-label="#">#{{ $sol->id }}</td>
+                            <td data-label="Estudiante">
+                                <div class="cell-content">
+                                    <strong>{{ $sol->estudiante->name }}</strong><br>
+                                    <span class="muted">{{ $sol->estudiante->rut ?? $sol->estudiante->email }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Período">{{ $sol->anio }} {{ $sol->trimestre }}</td>
+                            <td data-label="Modalidad">{{ strtoupper(str_replace('_', ' ', $sol->modalidad)) }}</td>
+                            <td data-label="Estado">@include('partials.estado-badge', ['estado' => $sol->estado])</td>
+                            <td data-label="Fecha Envío">{{ $sol->fecha_envio?->format('d/m/Y') ?? '—' }}</td>
+                            <td data-label="Acción" class="td-actions">
+                                <div class="table-actions">
+                                    <a href="{{ route('coordinador.solicitudes.show', $sol) }}" class="btn btn-primary btn-sm">Revisar</a>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="muted" data-empty="true">No hay solicitudes que coincidan con los filtros aplicados.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
         <div style="margin-top:1rem;">
             {{ $solicitudes->links() }}
