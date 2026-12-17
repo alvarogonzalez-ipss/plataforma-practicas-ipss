@@ -26,30 +26,25 @@ class SolicitudEstadoActualizadoNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $etiqueta = $this->etiquetaEstado($this->estadoNuevo);
-        $modalidad = strtoupper(str_replace('_', ' ', $this->solicitud->modalidad));
+        $modalidad = match ($this->solicitud->modalidad) {
+            Solicitud::MODALIDAD_CONVENCIONAL => 'Práctica Profesional Convencional',
+            Solicitud::MODALIDAD_CONVALIDACION => 'Convalidación Laboral',
+            Solicitud::MODALIDAD_CLINICA => 'Clínica Tecnológica',
+            default => strtoupper(str_replace('_', ' ', $this->solicitud->modalidad)),
+        };
 
-        $mail = (new MailMessage)
+        return (new MailMessage)
             ->subject("[Prácticas IPSS] Solicitud #{$this->solicitud->id} — {$etiqueta}")
-            ->greeting("Hola {$notifiable->name},")
-            ->line("Tu solicitud de práctica profesional #{$this->solicitud->id} ({$modalidad} — {$this->solicitud->anio} {$this->solicitud->trimestre}) cambió al estado: {$etiqueta}.");
-
-        if ($this->motivo !== null && trim($this->motivo) !== '') {
-            $mail->line("Motivo u observación: {$this->motivo}");
-        }
-
-        if ($this->estadoNuevo === Solicitud::ESTADO_APROBADA) {
-            if ($this->solicitud->esConvencional()) {
-                $mail->line('Tu Carta de Presentación (Seguro Escolar) ya está emitida en formato PDF dentro de tu panel.');
-            } elseif ($this->solicitud->esConvalidacion()) {
-                $mail->line('Recordatorio EVA: debes entregar tu informe RTM Final en el aula virtual EVA según el calendario académico.');
-            } else {
-                $mail->line('Tu Comprobante de Inscripción ya se encuentra disponible en tu panel. Recuerda mantener tu equipo de Taller entre 2 y 3 integrantes.');
-            }
-        }
-
-        return $mail
-            ->action('Ver detalle de solicitud', route('estudiante.solicitudes.show', $this->solicitud))
-            ->line('Plataforma de Gestión de Prácticas y Titulación — IPSS.');
+            ->view('emails.solicitud-estado-actualizado', [
+                'destinatario' => $notifiable,
+                'solicitud' => $this->solicitud,
+                'estadoAnterior' => $this->estadoAnterior,
+                'estadoNuevo' => $this->estadoNuevo,
+                'etiquetaEstado' => $etiqueta,
+                'modalidadLegible' => $modalidad,
+                'motivo' => $this->motivo,
+                'urlSolicitud' => route('estudiante.solicitudes.show', $this->solicitud),
+            ]);
     }
 
     /**

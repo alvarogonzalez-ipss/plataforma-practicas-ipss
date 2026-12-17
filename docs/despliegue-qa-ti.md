@@ -67,6 +67,16 @@ MICROSOFT_ALLOWED_DOMAIN=ipss.cl
 3. Permisos delegados mínimos de Microsoft Graph: `openid`, `profile`, `email`, `User.Read`.
 4. Inyectar `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` y `MICROSOFT_TENANT_ID` en las variables del servidor (nunca versionar en Git).
 
+### 3.1 Requisito de Pre-carga / Sincronización de Datos Académicos (Día 1)
+
+Microsoft Entra ID autentica la identidad institucional (`name`, `email` `@ipss.cl`, `microsoft_id`), pero los atributos académicos de matrícula (`rut`, `carrera`, `nivel_formativo`) y los roles propios de la plataforma (`coordinador`, `supervisor`, `admin`) no provienen automáticamente del token OAuth básico.
+
+Para asegurar que las **Cartas de Seguro Escolar**, los **Comprobantes Oficiales de Inscripción** y las **nóminas CSV** se emitan con información oficial completa desde el primer día sin requerir que el estudiante digite su carrera, el Área de TI / Registro Curricular debe definir antes de la salida a producción una de las siguientes vías:
+
+1. **Carga inicial / periódica de nómina de matrícula (Recomendado para Día 1):** al inicio de cada trimestre (`T1` / `T3`), poblar la tabla `users` (por correo institucional `@ipss.cl`) con `rut`, `name`, `carrera`, `nivel_formativo` (`tecnico` o `ingenieria`), `rol = 'estudiante'` y `activo = 1`. Al ingresar por primera vez con Microsoft 365, la plataforma vinculará automáticamente su `microsoft_id` al registro existente.
+2. **Sincronización vía Microsoft Graph / Claims extendidos (Fase 2 / alternativa):** exponer los atributos institucionales (`rut`, `carrera`, `nivel_formativo`) en Entra ID y mapearlos en `App\Services\AutenticacionInstitucionalService::autenticarDesdeMicrosoft()`.
+3. **Contingencia operativa:** el panel de **Administración (`/admin/usuarios`)** permite pre-registrar personal (`coordinador`, `supervisor`, `admin`) y corregir o completar `rut`, `carrera` y `nivel_formativo` de cualquier cuenta sin modificar su correo `@ipss.cl`.
+
 ---
 
 ## 4. Almacenamiento Privado y Permisos (ISO/IEC 25010)
@@ -109,6 +119,7 @@ php artisan view:cache
 - [ ] Acceso a `/` muestra portada institucional y `/up` responde `200 OK`.
 - [ ] Intento de acceso SSO con correo externo (no `@ipss.cl`) es rechazado.
 - [ ] Acceso SSO con cuenta `@ipss.cl` crea o vincula perfil y redirige al panel de su rol.
+- [ ] Cuentas de estudiantes pre-cargadas desde matrícula vinculan su `microsoft_id` al iniciar sesión por SSO conservando `rut`, `carrera` y `nivel_formativo` en sus PDFs oficiales.
 - [ ] Postulación **Convencional** exige RUT chileno válido y PDF ≤ 10 MB; al aprobar emite Carta de Seguro Escolar en 1 página dentro de `storage/app/private/`.
 - [ ] Postulación **Convalidación** exige ≥ 12 meses + certificados + RTM; al aprobar activa recordatorio EVA, no emite Seguro Escolar y genera Comprobante PDF.
 - [ ] Postulación **Clínica Tecnológica** omite empresa, permite crear/unirse a grupos (2–3 integrantes) y bloquea un 4° integrante.
