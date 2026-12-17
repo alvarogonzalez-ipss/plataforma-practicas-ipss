@@ -16,6 +16,7 @@ class AdminUsuariosYPortadaTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('img/logo_ipss.png', false)
+            ->assertSee('img/ico_ipss.png', false)
             ->assertSee('Plataforma de Gestión de Prácticas Profesionales')
             ->assertSee('Práctica Convencional')
             ->assertSee('Convalidación Laboral')
@@ -24,7 +25,8 @@ class AdminUsuariosYPortadaTest extends TestCase
 
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('img/logo_ipss.png', false);
+            ->assertSee('img/logo_ipss.png', false)
+            ->assertSee('img/ico_ipss.png', false);
 
         $estudiante = User::factory()->estudiante()->create();
         $this->actingAs($estudiante)
@@ -35,7 +37,8 @@ class AdminUsuariosYPortadaTest extends TestCase
         $this->actingAs($estudiante)
             ->get(route('estudiante.panel'))
             ->assertOk()
-            ->assertSee('img/logo_ipss.png', false);
+            ->assertSee('img/logo_ipss.png', false)
+            ->assertSee('img/ico_ipss.png', false);
     }
 
     public function test_paginacion_personalizada_ipss_se_renderiza_sin_svgs_tailwind_en_bandeja(): void

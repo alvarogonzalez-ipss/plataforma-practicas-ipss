@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ingreso Institucional — Plataforma de Prácticas IPSS</title>
+    <link rel="icon" type="image/png" href="{{ asset('img/ico_ipss.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/ico_ipss.png') }}">
     <style>
         * { box-sizing: border-box; }
         body { font-family: system-ui, -apple-system, sans-serif; background: #f3f6fa; color: #1f2937; margin: 0; min-height: 100vh; display: flex; flex-direction: column; -webkit-text-size-adjust: 100%; }

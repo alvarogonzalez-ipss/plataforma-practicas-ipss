@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plataforma de Gestión de Prácticas y Titulación — IPSS</title>
+    <link rel="icon" type="image/png" href="{{ asset('img/ico_ipss.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/ico_ipss.png') }}">
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f6fa; color: #1f2937; line-height: 1.55; -webkit-text-size-adjust: 100%; }
