@@ -74,59 +74,71 @@
     @if($solicitud->documentos->isEmpty())
         <p class="muted">No hay documentos cargados en esta solicitud.</p>
     @else
-        <table>
-            <thead>
-                <tr>
-                    <th>Tipo</th>
-                    <th>Archivo</th>
-                    <th>Versión</th>
-                    <th>Peso</th>
-                    <th>Acción</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($solicitud->documentos as $doc)
+        <div class="table-responsive">
+            <table class="table-mobile-cards">
+                <thead>
                     <tr>
-                        <td>{{ str_replace('_', ' ', ucfirst($doc->tipo_documento)) }}</td>
-                        <td>{{ $doc->nombre_original }}</td>
-                        <td>v{{ $doc->version }}</td>
-                        <td>{{ $doc->peso_kb }} KB</td>
-                        <td>
-                            <a href="{{ route('documentos.descargar', $doc) }}" class="btn btn-secondary btn-sm">Descargar PDF</a>
-                        </td>
+                        <th>Tipo</th>
+                        <th>Archivo</th>
+                        <th>Versión</th>
+                        <th>Peso</th>
+                        <th>Acción</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach($solicitud->documentos as $doc)
+                        <tr>
+                            <td data-label="Tipo">{{ str_replace('_', ' ', ucfirst($doc->tipo_documento)) }}</td>
+                            <td data-label="Archivo"><div class="cell-content">{{ $doc->nombre_original }}</div></td>
+                            <td data-label="Versión">v{{ $doc->version }}</td>
+                            <td data-label="Peso">{{ $doc->peso_kb }} KB</td>
+                            <td data-label="Acción" class="td-actions">
+                                <div class="table-actions">
+                                    <a href="{{ route('documentos.descargar', $doc) }}" class="btn btn-secondary btn-sm">Descargar PDF</a>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
 </div>
 
 <div class="card">
     <h3>Historial y Trazabilidad de Estados</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Fecha</th>
-                <th>Transición</th>
-                <th>Responsable</th>
-                <th>Motivo u observación</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($solicitud->historialEstados as $item)
+    <div class="table-responsive">
+        <table class="table-mobile-cards">
+            <thead>
                 <tr>
-                    <td>{{ $item->created_at?->format('d/m/Y H:i') }}</td>
-                    <td>
-                        @if($item->estado_anterior)
-                            @include('partials.estado-badge', ['estado' => $item->estado_anterior])
-                            <span class="muted" style="margin:0 0.25rem;">➔</span>
-                        @endif
-                        @include('partials.estado-badge', ['estado' => $item->estado_nuevo])
-                    </td>
-                    <td>{{ $item->usuario?->name }}</td>
-                    <td>{{ $item->motivo_u_observacion ?? '—' }}</td>
+                    <th>Fecha</th>
+                    <th>Transición</th>
+                    <th>Responsable</th>
+                    <th>Motivo u observación</th>
                 </tr>
-            @endforeach
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse($solicitud->historialEstados as $item)
+                    <tr>
+                        <td data-label="Fecha">{{ $item->created_at?->format('d/m/Y H:i') }}</td>
+                        <td data-label="Transición">
+                            <div class="estado-transicion">
+                                @if($item->estado_anterior)
+                                    @include('partials.estado-badge', ['estado' => $item->estado_anterior])
+                                    <span class="muted">➔</span>
+                                @endif
+                                @include('partials.estado-badge', ['estado' => $item->estado_nuevo])
+                            </div>
+                        </td>
+                        <td data-label="Responsable"><div class="cell-content">{{ $item->usuario?->name ?? '—' }}</div></td>
+                        <td data-label="Motivo u observación"><div class="cell-content">{{ $item->motivo_u_observacion ?? '—' }}</div></td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" class="muted" data-empty="true">Aún no hay transiciones registradas en el historial.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>

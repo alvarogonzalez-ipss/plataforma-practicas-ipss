@@ -3,12 +3,14 @@
 @section('title', 'Grupos de Taller — Clínica Tecnológica IPSS')
 
 @section('content')
-    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-        <div>
+    <div class="card page-header">
+        <div class="page-header-text">
             <h1 style="margin:0;">Grupos de Taller — Clínica Tecnológica</h1>
             <p class="muted" style="margin:0;">Los equipos de Taller de Integración deben contar estrictamente con entre <strong>2 y 3 integrantes</strong>.</p>
         </div>
-        <a href="{{ route('estudiante.panel') }}" class="btn btn-secondary btn-sm">Volver a Mis Solicitudes</a>
+        <div class="header-actions">
+            <a href="{{ route('estudiante.panel') }}" class="btn btn-secondary btn-sm">Volver a Mis Solicitudes</a>
+        </div>
     </div>
 
     @if(!$solicitudClinica)
@@ -49,7 +51,7 @@
                 <form method="POST" action="{{ route('estudiante.grupos.store') }}" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
                     @csrf
                     <input type="hidden" name="solicitud_id" value="{{ $solicitudClinica->id }}">
-                    <div style="flex:1; min-width:240px;">
+                    <div style="flex:1 1 220px; min-width:0;">
                         <label for="nombre_grupo">Nombre del Equipo</label>
                         <input id="nombre_grupo" name="nombre_grupo" type="text" value="{{ old('nombre_grupo') }}" required maxlength="100" placeholder="Ej: Clínica TI — Equipo Alpha">
                     </div>
@@ -63,40 +65,44 @@
             @if($gruposDisponibles->isEmpty())
                 <p class="muted">Aún no existen grupos creados para este período.</p>
             @else
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Grupo</th>
-                            <th>Cupos</th>
-                            <th>Estado</th>
-                            <th>Integrantes</th>
-                            <th>Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($gruposDisponibles as $grupo)
+                <div class="table-responsive">
+                    <table class="table-mobile-cards">
+                        <thead>
                             <tr>
-                                <td><strong>{{ $grupo->nombre_grupo }}</strong></td>
-                                <td>{{ $grupo->membresias_count }} / {{ $grupo->max_integrantes }}</td>
-                                <td>{{ strtoupper(str_replace('_', ' ', $grupo->estado_grupo)) }}</td>
-                                <td>{{ $grupo->estudiantes->pluck('name')->join(', ') }}</td>
-                                <td>
-                                    @if(!$miGrupo && auth()->user()->can('join', [$grupo, $solicitudClinica]))
-                                        <form method="POST" action="{{ route('estudiante.grupos.unirse', $grupo) }}" style="margin:0;">
-                                            @csrf
-                                            <input type="hidden" name="solicitud_id" value="{{ $solicitudClinica->id }}">
-                                            <button type="submit" class="btn btn-primary btn-sm">Unirse</button>
-                                        </form>
-                                    @elseif($miGrupo && $miGrupo->id === $grupo->id)
-                                        <span class="badge badge-aprobada">Tu grupo</span>
-                                    @else
-                                        <span class="muted">—</span>
-                                    @endif
-                                </td>
+                                <th>Grupo</th>
+                                <th>Cupos</th>
+                                <th>Estado</th>
+                                <th>Integrantes</th>
+                                <th>Acción</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach($gruposDisponibles as $grupo)
+                                <tr>
+                                    <td data-label="Grupo"><strong>{{ $grupo->nombre_grupo }}</strong></td>
+                                    <td data-label="Cupos">{{ $grupo->membresias_count }} / {{ $grupo->max_integrantes }}</td>
+                                    <td data-label="Estado">{{ strtoupper(str_replace('_', ' ', $grupo->estado_grupo)) }}</td>
+                                    <td data-label="Integrantes"><div class="cell-content">{{ $grupo->estudiantes->pluck('name')->join(', ') }}</div></td>
+                                    <td data-label="Acción" class="td-actions">
+                                        <div class="table-actions">
+                                            @if(!$miGrupo && auth()->user()->can('join', [$grupo, $solicitudClinica]))
+                                                <form method="POST" action="{{ route('estudiante.grupos.unirse', $grupo) }}" style="margin:0;">
+                                                    @csrf
+                                                    <input type="hidden" name="solicitud_id" value="{{ $solicitudClinica->id }}">
+                                                    <button type="submit" class="btn btn-primary btn-sm">Unirse</button>
+                                                </form>
+                                            @elseif($miGrupo && $miGrupo->id === $grupo->id)
+                                                <span class="badge badge-aprobada">Tu grupo</span>
+                                            @else
+                                                <span class="muted">—</span>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @endif
         </div>
     @endif

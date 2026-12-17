@@ -9,6 +9,17 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [1.0.3] - 2026-12-16
+
+### Corregido
+- **Responsividad móvil y tablet en todas las vistas Blade (`fix/responsividad-movil-vistas`):**
+  - `resources/views/layouts/app.blade.php`: incorporación de media queries (`1024px`, `900px`, `768px`, `640px`, `540px`), barra superior con botón colapsable **☰ Menú** para móvil, grillas responsivas (`.kpi-grid`, `.kpi-grid-4`, `.grid-4`, `.grid-2`, `.span-2`, `.timeline-steps`) y patrón de tablas adaptables (`.table-responsive` + `.table-mobile-cards` con atributos `data-label`).
+  - `resources/views/coordinador/panel.blade.php` y `resources/views/coordinador/grupos/index.blade.php`: corrección del quiebre en móvil provocado por `grid-column: span 2` fijo en el filtro de búsqueda, tarjetas KPI en grilla balanceada (`6 → 3 → 2` columnas) y tablas transformadas en tarjetas apiladas en pantallas pequeñas.
+  - `resources/views/partials/detalle-solicitud-info.blade.php`, `resources/views/admin/` (`panel`, `usuarios/index`, `create`, `edit`), `resources/views/supervisor/panel.blade.php`, `resources/views/estudiante/` (`panel`, `grupos/index`, `solicitudes/create`), `resources/views/welcome.blade.php` y `resources/views/auth/login.blade.php`: soporte responsivo completo sin desbordes horizontales ni cambios a la identidad visual de escritorio.
+  - `Tests\Feature\ControladoresYVistasTest`: prueba automatizada verificando el menú móvil, grillas y tablas responsivas en paneles principales.
+
+---
+
 ## [1.0.2] - 2026-12-14
 
 ### Corregido

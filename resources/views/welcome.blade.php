@@ -6,25 +6,38 @@
     <title>Plataforma de Gestión de Prácticas y Titulación — IPSS</title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f6fa; color: #1f2937; line-height: 1.55; }
-        header.hero-nav { background: #0f3d6e; color: #ffffff; padding: 0.6rem 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
-        header.hero-nav .brand { display: inline-flex; align-items: center; gap: 0.85rem; color: #ffffff; text-decoration: none; }
-        header.hero-nav .brand-logo { height: 46px; width: auto; display: block; }
+        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f6fa; color: #1f2937; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+        img { max-width: 100%; }
+        header.hero-nav { background: #0f3d6e; color: #ffffff; padding: 0.6rem 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1rem; }
+        header.hero-nav .brand { display: inline-flex; align-items: center; gap: 0.85rem; color: #ffffff; text-decoration: none; min-width: 0; }
+        header.hero-nav .brand-logo { height: 46px; width: auto; display: block; flex-shrink: 0; }
         header.hero-nav .brand-title { border-left: 1px solid rgba(255, 255, 255, 0.28); padding-left: 0.85rem; font-weight: 600; font-size: 0.98rem; letter-spacing: 0.01em; }
-        .btn { display: inline-block; padding: 0.6rem 1.15rem; border-radius: 6px; font-weight: 600; text-decoration: none; font-size: 0.92rem; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: 0.6rem 1.15rem; border-radius: 6px; font-weight: 600; text-decoration: none; font-size: 0.92rem; line-height: 1.25; }
         .btn-white { background: #ffffff; color: #0f3d6e; }
         .btn-primary { background: #0f3d6e; color: #ffffff; }
         .btn-primary:hover { background: #0a2a4d; }
         main { max-width: 1080px; margin: 2rem auto; padding: 0 1.25rem; }
         .hero { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 2rem; margin-bottom: 1.75rem; box-shadow: 0 4px 16px rgba(15, 61, 110, 0.06); }
-        .hero h1 { margin: 0 0 0.75rem 0; color: #0f3d6e; font-size: 1.75rem; }
+        .hero h1 { margin: 0 0 0.75rem 0; color: #0f3d6e; font-size: 1.75rem; line-height: 1.25; }
         .hero p { margin: 0 0 1.25rem 0; color: #4b5563; max-width: 720px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
         .card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.35rem; }
         .card h2 { margin: 0 0 0.5rem 0; font-size: 1.1rem; color: #0f3d6e; }
         .card p { margin: 0; font-size: 0.92rem; color: #4b5563; }
         .pill { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; margin-bottom: 0.6rem; text-transform: uppercase; }
         footer { text-align: center; color: #6b7280; font-size: 0.85rem; padding: 1.5rem 1rem 2rem; }
+
+        @media (max-width: 640px) {
+            header.hero-nav { padding: 0.65rem 1rem; }
+            header.hero-nav .brand-logo { height: 36px; }
+            header.hero-nav .brand-title { display: none; }
+            header.hero-nav .btn-white { padding: 0.45rem 0.85rem; font-size: 0.84rem; }
+            main { margin: 1.25rem auto; padding: 0 0.85rem; }
+            .hero { padding: 1.25rem; margin-bottom: 1.25rem; }
+            .hero h1 { font-size: 1.35rem; }
+            .hero .btn-primary { width: 100%; }
+            .card { padding: 1.1rem; }
+        }
     </style>
 </head>
 <body>

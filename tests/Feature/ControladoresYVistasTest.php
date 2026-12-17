@@ -285,4 +285,52 @@ class ControladoresYVistasTest extends TestCase
             ->assertSee('EN REVISIÓN')
             ->assertSee('En revisión');
     }
+
+    public function test_vistas_principales_incluyen_estructura_responsiva_para_movil(): void
+    {
+        $coordinador = User::factory()->coordinador()->create();
+        $admin = User::factory()->admin()->create();
+        $estudiante = User::factory()->estudiante(User::NIVEL_TECNICO)->create();
+
+        $solicitud = Solicitud::create([
+            'estudiante_id' => $estudiante->id,
+            'anio' => 2026,
+            'trimestre' => Solicitud::TRIMESTRE_T1,
+            'modalidad' => Solicitud::MODALIDAD_CLINICA,
+            'estado' => Solicitud::ESTADO_ENVIADA,
+            'funciones_declaradas' => 'Proyecto Clínica IPSS.',
+            'fecha_envio' => now(),
+        ]);
+
+        $this->actingAs($coordinador)
+            ->post(route('coordinador.solicitudes.transicionar', $solicitud), [
+                'estado_nuevo' => Solicitud::ESTADO_EN_REVISION,
+            ])
+            ->assertRedirect(route('coordinador.solicitudes.show', $solicitud));
+
+        $this->actingAs($coordinador)
+            ->get(route('coordinador.panel'))
+            ->assertOk()
+            ->assertSee('id="topbar-menu-toggle"', false)
+            ->assertSee('class="kpi-grid"', false)
+            ->assertSee('class="span-2"', false)
+            ->assertSee('class="table-responsive"', false)
+            ->assertSee('class="table-mobile-cards"', false)
+            ->assertSee('data-label="Estudiante"', false)
+            ->assertDontSee('style="grid-column: span 2;"', false);
+
+        $this->actingAs($coordinador)
+            ->get(route('coordinador.solicitudes.show', $solicitud))
+            ->assertOk()
+            ->assertSee('class="table-responsive"', false)
+            ->assertSee('class="table-mobile-cards"', false)
+            ->assertSee('data-label="Transición"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.usuarios.index'))
+            ->assertOk()
+            ->assertSee('class="table-responsive"', false)
+            ->assertSee('class="table-mobile-cards"', false)
+            ->assertSee('data-label="Acciones"', false);
+    }
 }
