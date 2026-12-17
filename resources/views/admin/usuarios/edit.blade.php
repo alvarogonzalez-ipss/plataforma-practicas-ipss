@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div class="page-header" style="margin-bottom:0.5rem;">
             <h1 style="margin:0;">Editar Usuario: {{ $usuario->name }}</h1>
             <a href="{{ route('admin.usuarios.index') }}" class="btn btn-secondary btn-sm">Volver al listado</a>
         </div>

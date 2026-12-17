@@ -9,36 +9,40 @@
     </div>
 
     <div class="card">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Estudiante</th>
-                    <th>Período</th>
-                    <th>Modalidad</th>
-                    <th>Estado</th>
-                    <th>Acción</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($solicitudes as $sol)
+        <div class="table-responsive">
+            <table class="table-mobile-cards">
+                <thead>
                     <tr>
-                        <td>{{ $sol->id }}</td>
-                        <td>{{ $sol->estudiante->name }}</td>
-                        <td>{{ $sol->anio }} {{ $sol->trimestre }}</td>
-                        <td>{{ strtoupper(str_replace('_', ' ', $sol->modalidad)) }}</td>
-                        <td>@include('partials.estado-badge', ['estado' => $sol->estado])</td>
-                        <td>
-                            <a href="{{ route('supervisor.solicitudes.show', $sol) }}" class="btn btn-primary btn-sm">Ver Detalle</a>
-                        </td>
+                        <th>#</th>
+                        <th>Estudiante</th>
+                        <th>Período</th>
+                        <th>Modalidad</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="muted">Aún no tienes prácticas asignadas para supervisión.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse($solicitudes as $sol)
+                        <tr>
+                            <td data-label="#">#{{ $sol->id }}</td>
+                            <td data-label="Estudiante"><div class="cell-content">{{ $sol->estudiante->name }}</div></td>
+                            <td data-label="Período">{{ $sol->anio }} {{ $sol->trimestre }}</td>
+                            <td data-label="Modalidad">{{ strtoupper(str_replace('_', ' ', $sol->modalidad)) }}</td>
+                            <td data-label="Estado">@include('partials.estado-badge', ['estado' => $sol->estado])</td>
+                            <td data-label="Acción" class="td-actions">
+                                <div class="table-actions">
+                                    <a href="{{ route('supervisor.solicitudes.show', $sol) }}" class="btn btn-primary btn-sm">Ver Detalle</a>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="muted" data-empty="true">Aún no tienes prácticas asignadas para supervisión.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
         <div style="margin-top:1rem;">{{ $solicitudes->links() }}</div>
     </div>
 @endsection
