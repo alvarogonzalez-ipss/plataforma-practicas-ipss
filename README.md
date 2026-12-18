@@ -42,10 +42,10 @@ Sigue estos pasos para levantar el entorno local completo en menos de 3 minutos:
 ### Paso a paso
 ```bash
 # 1. Clonar el repositorio y entrar al directorio
-git clone [https://github.com/alvarogonzalez-ipss/plataforma-practicas-ipss.git](https://github.com/alvarogonzalez-ipss/plataforma-practicas-ipss.git)
+git clone https://github.com/alvarogonzalez-ipss/plataforma-practicas-ipss.git
 cd plataforma-practicas-ipss
 
-# 2. Cambiarse a la rama de integración 'develop'
+# 2. Cambiarse a la rama de integración 'develop' (o 'main' para última release estable)
 git checkout develop
 
 # 3. Instalar dependencias de PHP
@@ -58,8 +58,8 @@ php artisan key:generate
 # 5. Levantar el contenedor de MySQL 8.0 (Expuesto en el puerto 3307)
 docker compose up -d
 
-# 6. Ejecutar las migraciones del esquema IPSS
-php artisan migrate
+# 6. Ejecutar migraciones y datos semilla de prueba (opcional en desarrollo)
+php artisan migrate --seed
 
 # 7. Iniciar el servidor de desarrollo local
 php artisan serve
@@ -99,6 +99,10 @@ Las ramas `main` y `develop` se encuentran protegidas. **Está bloqueado el `git
 * `app/Models/` y `app/Services/` — Modelos Eloquent, máquina de estados y reglas de grupos (2-3 integrantes).
 * `resources/views/estudiante/` — Vistas de formularios por modalidad, barra de estado y grupos de taller.
 * `resources/views/coordinador/` — Bandeja de revisión, filtros trimestrales (T1/T3) y resolución de solicitudes.
-* `resources/views/pdf/` — Plantillas Blade para generación automática de Seguro Escolar y comprobantes.
+* `resources/views/pdf/` y `resources/views/emails/` — Plantillas Blade con membrete institucional IPSS para Seguro Escolar PDF, Comprobantes de Inscripción y correos de notificación.
 * `storage/app/private/` — Almacenamiento aislado de documentos PDF (ignorado en Git).
-* `docs/` — [Diagrama Entidad-Relación](docs/diagrama-er.md) y [Guía de Despliegue QA/TI](docs/despliegue-qa-ti.md).
+* `docs/` — Documentación oficial de entrega:
+  * [Especificación Técnica, Arquitectura y Mantenimiento](docs/especificacion-tecnica-y-arquitectura.md)
+  * [Guía de Implementación y Despliegue QA/TI](docs/despliegue-qa-ti.md)
+  * [Diagrama Entidad-Relación (ER)](docs/diagrama-er.md)
+  * [Vista Previa del Correo Institucional](docs/preview-correo-notificacion.jpg)

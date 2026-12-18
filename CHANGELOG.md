@@ -9,6 +9,25 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [1.1.0] - 2026-12-18
+
+### Agregado
+- **Paquete formal de entrega técnica, branding completo en PDFs/correos y documentación TI:**
+  - `docs/especificacion-tecnica-y-arquitectura.md`: especificación técnica integral del proyecto (problema, stack exacto, arquitectura en capas con diagramas Mermaid, máquina de estados, inventario de rutas/módulos, infraestructura y guía paso a paso de mantenimiento y extensibilidad).
+  - `resources/views/emails/solicitud-estado-actualizado.blade.php` y `docs/preview-correo-notificacion.jpg`: plantilla HTML institucional en español para correos de notificación con logotipo IPSS embebido vía CID (`$message->embed`), compatible con Microsoft 365 / Outlook, y captura de referencia.
+  - `public/img/ico_ipss.png` y `resources/img/ico_ipss.png`: favicon institucional IPSS configurado en portada, inicio de sesión y todos los paneles.
+  - `Tests\Feature\ComprobantesYNotificacionesTest` y `Tests\Feature\AdminUsuariosYPortadaTest`: cobertura automatizada para favicon, correo institucional en español y membretes PDF con logo base64.
+
+### Cambiado
+- `resources/views/pdf/seguro-escolar.blade.php` y `resources/views/pdf/comprobante-inscripcion.blade.php`: incorporación de cabecera institucional azul IPSS (`#0f3d6e`) con logotipo embebido en base64 manteniendo ajuste limpio en 1 página tamaño carta.
+- `docs/despliegue-qa-ti.md`: ampliado a manual operativo completo para el Área de TI (paquetes PHP 8.3, `php.ini`, SQL de aprovisionamiento MySQL con mínimo privilegio, pasos exactos de Microsoft Entra ID, pre-carga SQL de matrícula Día 1, configuración lista para producción de Nginx/Apache, permisos/respaldos ISO 25010, actualización, rollback y checklist formal de aceptación QA).
+- `README.md`: corregido enlace de clonación y actualizados los accesos a toda la documentación oficial de entrega en `docs/`.
+
+### Eliminado
+- `AGENTS.md` y `CLAUDE.md`: removidos archivos auxiliares internos de desarrollo del repositorio de entrega.
+
+---
+
 ## [1.0.3] - 2026-12-16
 
 ### Corregido
