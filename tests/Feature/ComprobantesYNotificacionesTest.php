@@ -173,4 +173,67 @@ class ComprobantesYNotificacionesTest extends TestCase
             ->assertSee(route('documentos.descargar', $docV2), false)
             ->assertDontSee(route('documentos.descargar', $docV1), false);
     }
+
+    public function test_correo_notificacion_y_plantillas_pdf_incluyen_logo_institucional_ipss_en_espanol(): void
+    {
+        $estudiante = User::factory()->estudiante(User::NIVEL_TECNICO)->create([
+            'name' => 'Camila Prueba IPSS',
+            'carrera' => 'Técnico en Programación',
+        ]);
+        $coordinador = User::factory()->coordinador()->create();
+
+        $solicitud = Solicitud::create([
+            'estudiante_id' => $estudiante->id,
+            'revisado_por' => $coordinador->id,
+            'anio' => 2026,
+            'trimestre' => Solicitud::TRIMESTRE_T1,
+            'modalidad' => Solicitud::MODALIDAD_CONVENCIONAL,
+            'estado' => Solicitud::ESTADO_APROBADA,
+            'empresa_nombre' => 'Servicios TI SpA',
+            'empresa_rut' => '76.111.222-8',
+            'supervisor_empresa_nombre' => 'Mario Rojas',
+            'supervisor_empresa_email' => 'mrojas@serviciosti.cl',
+            'fecha_envio' => now(),
+            'fecha_resolucion' => now(),
+        ]);
+
+        $notificacion = new SolicitudEstadoActualizadoNotification(
+            $solicitud,
+            Solicitud::ESTADO_EN_REVISION,
+            Solicitud::ESTADO_APROBADA
+        );
+
+        $htmlCorreo = (string) $notificacion->toMail($estudiante)->render();
+
+        $this->assertStringContainsString('#0f3d6e', $htmlCorreo);
+        $this->assertStringContainsString('alt="Instituto Profesional San Sebastián (IPSS)"', $htmlCorreo);
+        $this->assertMatchesRegularExpression('/src="(cid:[^"]+|data:image\/png;base64,[^"]+|[^"]*logo_ipss\.png)"/s', $htmlCorreo);
+        $this->assertStringContainsString('Hola Camila Prueba IPSS', $htmlCorreo);
+        $this->assertStringContainsString('Carta de Presentación y Seguro Escolar emitida', $htmlCorreo);
+        $this->assertStringContainsString('Saludos cordiales', $htmlCorreo);
+        $this->assertStringNotContainsString('Regards', $htmlCorreo);
+
+        $htmlSeguro = view('pdf.seguro-escolar', [
+            'solicitud' => $solicitud,
+            'estudiante' => $estudiante,
+            'revisor' => $coordinador,
+            'folio' => 'IPSS-SEG-2026-T1-00001',
+            'fechaEmision' => '17/12/2026',
+        ])->render();
+
+        $this->assertStringContainsString('data:image/png;base64,', $htmlSeguro);
+        $this->assertStringContainsString('header-banner', $htmlSeguro);
+
+        $htmlComprobante = view('pdf.comprobante-inscripcion', [
+            'solicitud' => $solicitud,
+            'estudiante' => $estudiante,
+            'revisor' => $coordinador,
+            'grupo' => null,
+            'folio' => 'IPSS-COMP-2026-T1-00001',
+            'fechaEmision' => '17/12/2026',
+        ])->render();
+
+        $this->assertStringContainsString('data:image/png;base64,', $htmlComprobante);
+        $this->assertStringContainsString('header-banner', $htmlComprobante);
+    }
 }

@@ -5,7 +5,7 @@
     <title>Carta de Presentación y Seguro Escolar — IPSS</title>
     <style>
         @page {
-            margin: 26px 38px;
+            margin: 24px 36px;
         }
         body {
             font-family: 'DejaVu Sans', sans-serif;
@@ -13,20 +13,46 @@
             line-height: 1.4;
             color: #1f2937;
         }
-        .header {
-            border-bottom: 2px solid #0f3d6e;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
+        .header-banner {
+            background-color: #0f3d6e;
+            color: #ffffff;
+            padding: 3px 14px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .header-logo-cell {
+            width: 48%;
+            vertical-align: middle;
+        }
+        .header-logo {
+            height: 62px;
+            width: auto;
+            display: block;
+        }
+        .header-meta-cell {
+            width: 52%;
+            text-align: right;
+            vertical-align: middle;
         }
         .header-title {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
-            color: #0f3d6e;
+            color: #ffffff;
+            margin: 0;
+        }
+        .header-unit {
+            font-size: 9.5px;
+            font-weight: bold;
+            color: #ffffff;
             margin: 0;
         }
         .header-subtitle {
-            font-size: 9.5px;
-            color: #4b5563;
+            font-size: 8.5px;
+            color: #dbeafe;
             margin: 2px 0 0 0;
         }
         .meta-bar {
@@ -86,7 +112,7 @@
         }
         .signatures {
             width: 100%;
-            margin-top: 28px;
+            margin-top: 24px;
             border-collapse: collapse;
             page-break-inside: avoid;
         }
@@ -112,9 +138,31 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <p class="header-title">INSTITUTO PROFESIONAL SAN SEBASTIÁN (IPSS)</p>
-        <p class="header-subtitle">Coordinación de Prácticas Profesionales y Titulación — Dirección Académica</p>
+    @php
+        $rutaLogo = is_file(public_path('img/logo_ipss.png'))
+            ? public_path('img/logo_ipss.png')
+            : resource_path('img/logo_ipss.png');
+        $logoDataUri = is_file($rutaLogo)
+            ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($rutaLogo))
+            : null;
+    @endphp
+
+    <div class="header-banner">
+        <table class="header-table">
+            <tr>
+                <td class="header-logo-cell">
+                    @if($logoDataUri)
+                        <img src="{{ $logoDataUri }}" alt="Instituto Profesional San Sebastián (IPSS)" class="header-logo">
+                    @else
+                        <p class="header-title">INSTITUTO PROFESIONAL SAN SEBASTIÁN (IPSS)</p>
+                    @endif
+                </td>
+                <td class="header-meta-cell">
+                    <p class="header-unit">Coordinación de Prácticas Profesionales y Titulación</p>
+                    <p class="header-subtitle">Dirección Académica — Instituto Profesional San Sebastián</p>
+                </td>
+            </tr>
+        </table>
     </div>
 
     <table class="meta-bar">

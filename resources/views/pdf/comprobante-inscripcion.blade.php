@@ -4,11 +4,16 @@
     <meta charset="UTF-8">
     <title>Comprobante de Inscripción y Aprobación — IPSS</title>
     <style>
-        @page { margin: 36px 42px; }
+        @page { margin: 30px 40px; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; line-height: 1.5; color: #1f2937; }
-        .header { border-bottom: 2px solid #0f3d6e; padding-bottom: 10px; margin-bottom: 18px; }
-        .header-title { font-size: 15px; font-weight: bold; color: #0f3d6e; margin: 0; }
-        .header-subtitle { font-size: 10px; color: #4b5563; margin: 2px 0 0 0; }
+        .header-banner { background-color: #0f3d6e; color: #ffffff; padding: 4px 16px; border-radius: 4px; margin-bottom: 16px; }
+        .header-table { width: 100%; border-collapse: collapse; }
+        .header-logo-cell { width: 48%; vertical-align: middle; }
+        .header-logo { height: 68px; width: auto; display: block; }
+        .header-meta-cell { width: 52%; text-align: right; vertical-align: middle; }
+        .header-title { font-size: 14px; font-weight: bold; color: #ffffff; margin: 0; }
+        .header-unit { font-size: 10px; font-weight: bold; color: #ffffff; margin: 0; }
+        .header-subtitle { font-size: 9px; color: #dbeafe; margin: 2px 0 0 0; }
         .meta-bar { width: 100%; margin-bottom: 16px; border-collapse: collapse; }
         .meta-bar td { font-size: 10px; color: #374151; padding: 4px 0; }
         .meta-bar td.right { text-align: right; }
@@ -22,9 +27,31 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <p class="header-title">INSTITUTO PROFESIONAL SAN SEBASTIÁN (IPSS)</p>
-        <p class="header-subtitle">Coordinación de Prácticas Profesionales y Titulación — Dirección Académica</p>
+    @php
+        $rutaLogo = is_file(public_path('img/logo_ipss.png'))
+            ? public_path('img/logo_ipss.png')
+            : resource_path('img/logo_ipss.png');
+        $logoDataUri = is_file($rutaLogo)
+            ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($rutaLogo))
+            : null;
+    @endphp
+
+    <div class="header-banner">
+        <table class="header-table">
+            <tr>
+                <td class="header-logo-cell">
+                    @if($logoDataUri)
+                        <img src="{{ $logoDataUri }}" alt="Instituto Profesional San Sebastián (IPSS)" class="header-logo">
+                    @else
+                        <p class="header-title">INSTITUTO PROFESIONAL SAN SEBASTIÁN (IPSS)</p>
+                    @endif
+                </td>
+                <td class="header-meta-cell">
+                    <p class="header-unit">Coordinación de Prácticas Profesionales y Titulación</p>
+                    <p class="header-subtitle">Dirección Académica — Instituto Profesional San Sebastián</p>
+                </td>
+            </tr>
+        </table>
     </div>
 
     <table class="meta-bar">
