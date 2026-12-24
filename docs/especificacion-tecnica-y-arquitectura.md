@@ -1,7 +1,7 @@
 # Especificación Técnica, Arquitectura y Guía de Mantenimiento
 
 **Proyecto:** Plataforma de Gestión de Prácticas Profesionales y Titulación — Instituto Profesional San Sebastián (IPSS)  
-**Versión de entrega:** `1.1.0`  
+**Versión de entrega:** `1.2.0`  
 **Estándar de referencia:** ISO/IEC 25010 (Seguridad, Mantenibilidad, Confiabilidad y Usabilidad)
 
 ---
@@ -40,7 +40,7 @@ La solución centraliza todo el ciclo de **postulación, validación documental,
 | SSO Institucional | `laravel/socialite` + `socialiteproviders/microsoft` | `^5.31` / `^4.10` (OAuth2 Microsoft Entra ID) |
 | Emisión PDF | `barryvdh/laravel-dompdf` | `^3.1` (PDF tamaño carta con logo base64 embebido) |
 | Calidad y Estilo | `laravel/pint` | `^1.27` (preset Laravel) |
-| Testing | PHPUnit | `^12.5` (SQLite en memoria en CI/pruebas; **33 tests / 455 aserciones**) |
+| Testing | PHPUnit | `^12.5` (SQLite en memoria en CI/pruebas; **42 tests: 10 unitarios + 32 de integración/feature**) |
 | CI/CD | GitHub Actions | `.github/workflows/ci.yml` (`pint --test` + `php artisan test` en PHP 8.3) |
 
 ---
@@ -79,6 +79,28 @@ flowchart TB
 - **Controladores delgados:** los controladores solo autorizan (`Policy`), validan (`FormRequest`), delegan a un `Service` y retornan vista/redirección/stream.
 - **Doble barrera de integridad:** las reglas de negocio críticas se validan en **FormRequest** (capa HTTP), en **Services** (capa de dominio dentro de `DB::transaction` + `lockForUpdate`) y en hooks de **Modelos Eloquent** (por ejemplo, `Solicitud::booted()` fuerza siempre `modalidad_taller` y `DocumentoSolicitud::booted()` rechaza rutas públicas o *path traversal*).
 - **Notificaciones transaccionalmente seguras:** los correos e inserciones en `notifications` se despachan con `DB::afterCommit(...)` para nunca notificar cambios que hayan hecho *rollback*.
+
+### 3.1 Principios SOLID aplicados y justificación
+
+| Principio | Implementación concreta en el código | Justificación de ingeniería |
+|---|---|---|
+| **S — Single Responsibility (Responsabilidad Única)** | Cada caso de uso está separado por capa y responsabilidad: `SolicitudService` (ciclo de vida y estados), `GrupoTallerService` (cupos 2–3 y validación de equipos), `DocumentoPrivadoService` (almacenamiento y versionado privado), `SeguroEscolarService` y `ComprobanteInscripcionService` (emisión DomPDF), `AutenticacionInstitucionalService` (SSO `@ipss.cl`), `RutChileno` (regla Módulo 11) y `FormRequests` por acción (`StoreSolicitudRequest`, `SubsanarSolicitudRequest`, `TransicionarEstadoRequest`). | Evita controladores monolíticos, reduce el acoplamiento y permite modificar reglas de negocio, validaciones o plantillas PDF sin afectar otras capas. |
+| **O — Open/Closed (Abierto/Cerrado)** | Reglas gobernadas por constantes y mapas declarativos (`Solicitud::MODALIDADES`, `Solicitud::ETIQUETAS_ESTADO`, `SolicitudService::TRANSICIONES_VALIDAS`) y extensión vía contratos de Laravel (`ValidationRule` en `RutChileno`, `Notification` en `SolicitudEstadoActualizadoNotification`). | Permite agregar estados, reglas de validación o canales de notificación sin reescribir la lógica transversal del sistema. |
+| **L — Liskov Substitution (Sustitución de Liskov)** | Los `FormRequest` heredan de `Illuminate\Foundation\Http\FormRequest`, las reglas personalizadas implementan `Illuminate\Contracts\Validation\ValidationRule`, las notificaciones extienden `Illuminate\Notifications\Notification` y `AutenticacionInstitucionalService` recibe el contrato `Laravel\Socialite\Contracts\User`. | Garantiza intercambiabilidad transparente de implementaciones reales y *fakes/mocks* en pruebas automatizadas (por ejemplo, mock de Socialite en `AuthRbacTest`). |
+| **I — Interface Segregation (Segregación de Interfaces)** | Las políticas de autorización están segregadas por agregado de dominio (`SolicitudPolicy`, `DocumentoSolicitudPolicy`, `GrupoTallerPolicy`, `UserPolicy`) y los controladores están segregados por rol (`Estudiante\*`, `Coordinador\*`, `Supervisor\*`, `Admin\*`). | Cada rol y recurso depende únicamente de las capacidades que le corresponden, evitando permisos acoplados o sobrescritos accidentalmente. |
+| **D — Dependency Inversion (Inversión de Dependencias)** | Los controladores y servicios declaran sus colaboradores por constructor mediante inyección de dependencias (`SolicitudService` recibe `DocumentoPrivadoService`, `SeguroEscolarService`, `ComprobanteInscripcionService` y `GrupoTallerService`; `AutenticacionInstitucionalService` depende del contrato `SocialiteUser`). | Desacopla la instanciación concreta, facilita el contenedor IoC de Laravel y permite aislar pruebas unitarias y de integración. |
+
+### 3.2 Patrones de diseño implementados
+
+| Patrón | Ubicación en el proyecto | Propósito concreto |
+|---|---|---|
+| **MVC + Service Layer (Arquitectura en Capas)** | `app/Http/Controllers/`, `app/Services/`, `app/Models/`, `resources/views/` | Desacopla presentación y transporte HTTP de las reglas de negocio del IPSS y de la persistencia en MySQL. |
+| **Finite State Machine (Máquina de Estados)** | `SolicitudService::TRANSICIONES_VALIDAS` y `transicionarEstado()` | Restringe las transiciones válidas (`enviada` → `en_revision` → `con_observaciones` / `rechazada` → `aprobada` / `anulada`) evitando saltos ilegales y exigiendo motivo obligatorio cuando corresponde. |
+| **Policy / Authorization Strategy (RBAC)** | `app/Policies/*` + middlewares `EnsureUserHasRole` y `EnsureUserIsActive` | Centraliza las reglas de acceso por rol, estado activo y pertenencia del recurso, separando autorización de la lógica de negocio. |
+| **Form Object (`FormRequest`) + Trait reutilizable** | `app/Http/Requests/*` y `ExtraeArchivosPdf` | Encapsula validación de entrada HTTP por modalidad, tipo MIME PDF y tamaño máximo de 10 MB antes de invocar servicios. |
+| **Observer / Lifecycle Hooks** | `Solicitud::booted()`, `DocumentoSolicitud::booted()`, `HistorialEstado::booted()`, `GrupoTaller::booted()` | Actúa como última línea de defensa en el modelo: fuerza `modalidad_taller`, bloquea rutas públicas/*path traversal*, exige motivo en rechazos/observaciones y valida cupos `2..3`. |
+| **Pessimistic Locking + Unit of Work** | `DB::transaction()` + `lockForUpdate()` en `SolicitudService` y `GrupoTallerService` | Previene condiciones de carrera (por ejemplo, dos estudiantes tomando simultáneamente el 3.er cupo de un grupo o transiciones concurrentes) y garantiza atomicidad entre estado, PDF e historial. |
+| **Factory & Idempotent Seeder** | `database/factories/UserFactory.php`, `UsersInstitucionalesSeeder`, `SolicitudesPracticasSeeder` | Permite reproducir escenarios completos de prueba y demostración en vivo sin duplicar registros. |
 
 ---
 
@@ -218,7 +240,7 @@ El modelo entidad-relación completo (columnas, tipos, índices y claves foráne
   - `pdf/` (`seguro-escolar.blade.php`, `comprobante-inscripcion.blade.php`) y `emails/` (`solicitud-estado-actualizado.blade.php`).
 - **Localización (`lang/es/`):** `validation.php`, `auth.php`, `pagination.php`, `passwords.php`.
 - **Seeders (`database/seeders/`):** `UsersInstitucionalesSeeder` (15 usuarios en 4 roles), `SolicitudesPracticasSeeder` (escenarios de las 3 modalidades, 2 grupos y PDFs reales).
-- **Pruebas automatizadas (`tests/Feature/`):** 9 archivos, **33 tests (455 aserciones)** cubriendo modelos, servicios, RBAC/SSO, controladores/vistas, responsividad, comprobantes/notificaciones, correo/PDFs con logo, exportación CSV/RUT y seeders.
+- **Pruebas automatizadas (`tests/`):** 12 archivos (**10 pruebas unitarias** en `tests/Unit/` + **32 pruebas de integración/feature** en `tests/Feature/`, total **42 tests**) cubriendo lógica de dominio (RUT Módulo 11, máquina de estados, reglas y policies), servicios, RBAC/SSO, controladores/vistas, responsividad, comprobantes/notificaciones, correo/PDFs con logo, exportación CSV y seeders. Ver **[docs/plan-de-pruebas-y-uat.md](plan-de-pruebas-y-uat.md)**.
 
 ---
 

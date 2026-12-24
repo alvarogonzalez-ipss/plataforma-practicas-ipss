@@ -66,6 +66,12 @@ php artisan serve
 ```
 La aplicación estará disponible en `http://localhost:8000`.
 
+### Ejecución de pruebas y verificación de estilo
+```bash
+vendor/bin/pint --test
+php artisan test
+```
+
 ---
 
 ## 4. Flujo de Trabajo en Git y Reglas de Ramas (Gitflow)
@@ -102,7 +108,10 @@ Las ramas `main` y `develop` se encuentran protegidas. **Está bloqueado el `git
 * `resources/views/pdf/` y `resources/views/emails/` — Plantillas Blade con membrete institucional IPSS para Seguro Escolar PDF, Comprobantes de Inscripción y correos de notificación.
 * `storage/app/private/` — Almacenamiento aislado de documentos PDF (ignorado en Git).
 * `docs/` — Documentación oficial de entrega:
-  * [Especificación Técnica, Arquitectura y Mantenimiento](docs/especificacion-tecnica-y-arquitectura.md)
+  * [Especificación Técnica, Arquitectura, SOLID y Mantenimiento](docs/especificacion-tecnica-y-arquitectura.md)
+  * [Plan de Pruebas, Cobertura y Acta UAT](docs/plan-de-pruebas-y-uat.md)
+  * [Manual de Usuario (4 Roles)](docs/manual-de-usuario.md)
+  * [Informe Ejecutivo (2 páginas)](docs/informe-ejecutivo.md)
   * [Guía de Implementación y Despliegue QA/TI](docs/despliegue-qa-ti.md)
   * [Diagrama Entidad-Relación (ER)](docs/diagrama-er.md)
   * [Vista Previa del Correo Institucional](docs/preview-correo-notificacion.jpg)
