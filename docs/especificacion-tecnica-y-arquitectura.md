@@ -240,7 +240,7 @@ El modelo entidad-relación completo (columnas, tipos, índices y claves foráne
   - `pdf/` (`seguro-escolar.blade.php`, `comprobante-inscripcion.blade.php`) y `emails/` (`solicitud-estado-actualizado.blade.php`).
 - **Localización (`lang/es/`):** `validation.php`, `auth.php`, `pagination.php`, `passwords.php`.
 - **Seeders (`database/seeders/`):** `UsersInstitucionalesSeeder` (15 usuarios en 4 roles), `SolicitudesPracticasSeeder` (escenarios de las 3 modalidades, 2 grupos y PDFs reales).
-- **Pruebas automatizadas (`tests/`):** 12 archivos (**10 pruebas unitarias** en `tests/Unit/` + **32 pruebas de integración/feature** en `tests/Feature/`, total **42 tests**) cubriendo lógica de dominio (RUT Módulo 11, máquina de estados, reglas y policies), servicios, RBAC/SSO, controladores/vistas, responsividad, comprobantes/notificaciones, correo/PDFs con logo, exportación CSV y seeders. Ver **[docs/plan-de-pruebas-y-uat.md](plan-de-pruebas-y-uat.md)**.
+- **Pruebas automatizadas (`tests/`):** 12 archivos (**10 pruebas unitarias** en `tests/Unit/` + **32 pruebas de integración/feature** en `tests/Feature/`, total **42 tests**) cubriendo lógica de dominio (RUT Módulo 11, máquina de estados, reglas y policies), servicios, RBAC/SSO, controladores/vistas, responsividad, comprobantes/notificaciones, correo/PDFs con logo, exportación CSV y seeders. Ver **[docs/plan-de-pruebas.md](plan-de-pruebas.md)**.
 
 ---
 

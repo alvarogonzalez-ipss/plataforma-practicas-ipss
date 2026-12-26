@@ -14,7 +14,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Agregado
 - **Cierre integral de calidad, pruebas unitarias y paquete documental EA3 (`IF406IINF`):**
   - `tests/Unit/RutChilenoTest.php`, `tests/Unit/ReglasDominioSolicitudTest.php` y `tests/Unit/PoliticasAutorizacionUnitTest.php`: suite de **10 pruebas unitarias** puras sobre lógica de dominio (algoritmo RUT Módulo 11, constantes normativas IPSS, máquina de estados, validación de dominio `@ipss.cl`, rutas por rol y políticas RBAC `SolicitudPolicy`, `DocumentoSolicitudPolicy`, `UserPolicy`), elevando la suite total a **42 tests**.
-  - `docs/plan-de-pruebas-y-uat.md`: plan de pruebas formal con matriz de cobertura, **18 casos de prueba formales (`CP-01`–`CP-18`)** trazados a pruebas automatizadas y registro de sesión de pruebas con usuario final (UAT).
+  - `docs/plan-de-pruebas.md`: plan de pruebas formal con matriz de cobertura y **18 casos de prueba formales (`CP-01`–`CP-18`)** trazados a pruebas automatizadas.
   - `docs/informe-ejecutivo.md`: informe ejecutivo de 2 páginas en lenguaje no técnico detallando problemática, solución implementada, impacto institucional y próximos pasos.
   - `docs/manual-de-usuario.md`: manual de usuario operativo en el repositorio cubriendo acceso Microsoft 365, los 4 roles (`Estudiante`, `Coordinador`, `Supervisor`, `Administrador`), flujos por modalidad, grupos 2–3, exportación CSV, FAQ y cuentas de prueba local.
 

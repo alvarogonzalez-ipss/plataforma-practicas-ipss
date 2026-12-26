@@ -109,7 +109,7 @@ Las ramas `main` y `develop` se encuentran protegidas. **Está bloqueado el `git
 * `storage/app/private/` — Almacenamiento aislado de documentos PDF (ignorado en Git).
 * `docs/` — Documentación oficial de entrega:
   * [Especificación Técnica, Arquitectura, SOLID y Mantenimiento](docs/especificacion-tecnica-y-arquitectura.md)
-  * [Plan de Pruebas, Cobertura y Acta UAT](docs/plan-de-pruebas-y-uat.md)
+  * [Plan de Pruebas y Cobertura](docs/plan-de-pruebas.md)
   * [Manual de Usuario (4 Roles)](docs/manual-de-usuario.md)
   * [Informe Ejecutivo (2 páginas)](docs/informe-ejecutivo.md)
   * [Guía de Implementación y Despliegue QA/TI](docs/despliegue-qa-ti.md)
