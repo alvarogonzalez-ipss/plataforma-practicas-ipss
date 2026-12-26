@@ -1,4 +1,4 @@
-# Plan de Pruebas, Cobertura y Validación con Usuario Final (UAT)
+# Plan de Pruebas y Cobertura
 
 **Proyecto:** Plataforma de Gestión de Prácticas Profesionales y Titulación — IPSS  
 **Asignatura:** Taller de Integración Profesional (`IF406IINF`)  
@@ -15,7 +15,6 @@ Verificar de forma sistemática y repetible que la plataforma cumple los requeri
 1. **Pruebas Unitarias (`tests/Unit/`):** validación aislada y sin base de datos de la lógica de dominio crítica (algoritmo RUT chileno Módulo 11, constantes normativas, máquina de estados, validación de dominio `@ipss.cl` y políticas de autorización RBAC).
 2. **Pruebas de Integración y Feature (`tests/Feature/`):** verificación de extremo a extremo sobre SQLite en memoria y almacenamiento privado simulado (`Storage::fake`) cubriendo modelos Eloquent, capa de servicios con transacciones y `lockForUpdate`, controladores HTTP, vistas Blade, emisión real de PDFs con DomPDF, notificaciones por BD/correo, exportación CSV y seeders institucionales.
 3. **Control de Calidad Estático (CI):** ejecución automática de `vendor/bin/pint --test` y `php artisan test` en GitHub Actions (`.github/workflows/ci.yml`) sobre PHP 8.3 en cada Push y Pull Request hacia `develop` y `main`.
-4. **Pruebas de Aceptación con Usuario Final (UAT):** sesión guiada de validación sobre los flujos críticos de Estudiante, Coordinador, Supervisor y Administrador.
 
 ---
 
@@ -72,35 +71,3 @@ La suite automatizada cuenta con **12 archivos de prueba** (**42 tests**: 10 uni
 | **CP-16** | Reportería | Exportación CSV filtrada y sanitizada | Solicitudes con filtros por trimestre y celda iniciada en `=SUM(...)` | Coordinador exporta CSV de solicitudes y grupos; estudiante intenta exportar | Coordinador recibe CSV UTF-8 BOM con fórmula prefijada con `'`; estudiante recibe `403` | Aprobado | `ExportacionYCalidadTest` |
 | **CP-17** | Administración | Gestión de usuarios y protección contra auto-desactivación | Administrador autenticado | Crear/editar cuenta `@ipss.cl`, desactivar tercero e intentar desactivarse a sí mismo | Opera sobre terceros y bloquea la auto-desactivación del propio administrador | Aprobado | `AdminUsuariosYPortadaTest`, `PoliticasAutorizacionUnitTest` |
 | **CP-18** | UI / Usabilidad | Etiquetas legibles en español y diseño responsivo móvil | Vistas de paneles autenticados | Inspeccionar renderizado de estados y estructura móvil (`topbar-menu-toggle`, `table-mobile-cards`) | Sin valores crudos (`en_revision`) en interfaz y sin desbordes horizontales en móvil | Aprobado | `ControladoresYVistasTest` |
-
----
-
-## 4. Registro de Sesión de Pruebas con Usuario Final (UAT)
-
-> **Instrucciones de cierre antes de la entrega final:** Completar los campos entre corchetes (`[...]`) con los datos reales de la sesión de validación realizada con el usuario representante del IPSS (Coordinador de Prácticas o Estudiante piloto) y marcar el resultado observado en vivo.
-
-### 4.1 Datos de la Sesión
-* **Fecha y hora:** `[DD/MM/2026 — HH:MM]`
-* **Modalidad:** `[Presencial / Videollamada Microsoft Teams]`
-* **Ambiente utilizado:** `[Local con Docker MySQL 8.0 + datos semilla / Ambiente QA IPSS]`
-* **Usuario evaluador (perfil):** `[Nombre completo — Cargo/Rol en IPSS, ej. Coordinador de Prácticas / Estudiante]`
-* **Facilitador (equipo de desarrollo):** `Álvaro González Gutiérrez`
-
-### 4.2 Escenarios Validados en la Sesión UAT
-
-| # | Flujo probado con el usuario | Resultado observado | Observaciones del usuario | Conformidad |
-|---|---|---|---|---|
-| 1 | Ingreso a portada institucional IPSS y autenticación en panel por rol | `[Ej. Ingreso fluido en < 5 s, interfaz clara]` | `[Sin observaciones / detalle]` | `[ ] Aceptado` |
-| 2 | Postulación como Estudiante (Convencional / Convalidación / Clínica) y carga de PDF | `[Ej. Formulario adapta campos automáticamente según modalidad]` | `[Detalle]` | `[ ] Aceptado` |
-| 3 | Revisión en Bandeja de Coordinación: filtros T1/T3, observación con motivo y aprobación | `[Ej. Filtros y contadores KPI facilitan priorizar pendientes]` | `[Detalle]` | `[ ] Aceptado` |
-| 4 | Descarga de Carta de Seguro Escolar PDF / Comprobante PDF y revisión de notificación | `[Ej. PDF legible en 1 página con membrete oficial IPSS]` | `[Detalle]` | `[ ] Aceptado` |
-| 5 | Conformación y validación de grupo de Clínica Tecnológica (regla 2–3 integrantes) | `[Ej. Bloqueo claro al intentar superar 3 integrantes]` | `[Detalle]` | `[ ] Aceptado` |
-| 6 | Exportación de nómina CSV para Excel y visualización desde teléfono móvil | `[Ej. Excel reconoce tildes correctamente y tablas se ven como tarjetas]` | `[Detalle]` | `[ ] Aceptado` |
-
-### 4.3 Conclusiones y Mejoras Recogidas
-* **Retroalimentación incorporada antes del cierre (`v1.0.2` – `v1.1.0`):**
-  * Formateo de estados con tildes legibles en español (`En revisión`, `Con observaciones`) en historial y tarjetas KPI.
-  * Incorporación de logotipo y favicon institucional IPSS en web, correos HTML y PDFs oficiales.
-  * Ajuste de diseño responsivo para revisión desde dispositivos móviles y tablets.
-* **Resultado global de la sesión UAT:** `[Aprobado conforme / Aprobado con observaciones menores para Fase 2]`
-* **Firma / Conformidad del usuario participante:** `[Nombre y correo @ipss.cl]`
